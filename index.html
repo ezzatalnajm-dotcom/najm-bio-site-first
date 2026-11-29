@@ -1527,7 +1527,13 @@
         return html;
     }
 
-    function renderSpecialSection(panelId, sp, items) {
+        // زر فيديوهات المراجعة: بيودّي للبوت، والبوت بيتحقق من اشتراك الطالب ويبعت له رابط القناة (مفيش رابط قناة ظاهر هنا)
+    function videoTile(label) {
+        const svg = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><path d="M13 9.5v15l13-7.5z" fill="#7b4fc9"/></svg>';
+        return `<a href="https://t.me/ALNAJM_bio_bot" target="_blank" rel="noopener" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#7b4fc9,#5a35a8);color:#fff;font-weight:800;font-size:19px;padding:15px 18px;border-radius:14px;box-shadow:0 3px 10px rgba(91,53,168,.35);text-decoration:none;margin:6px 0;">${svg}<span>فيديوهات ${label}</span></a>`;
+    }
+
+function renderSpecialSection(panelId, sp, items) {
         let html = `<div class="unit-card">
                 <div class="unit-header" onclick="toggleUnit('${panelId}_${sp.key}')">
                     📝 ${sp.name} <span class="arrow">▼</span>
@@ -1547,7 +1553,9 @@
                     </div>
                     ${badge}
                 </a>`;
+            if (panelId === 'shared' && sp.key === 'short' && /ANSWER/i.test(item.title)) html += videoTile(/^\s*B/i.test(item.title) ? 'B' : 'A');
         });
+        if (panelId === 'shared' && sp.key === 'comp') html += videoTile('الشاملة');
         html += `</div></div></div>`;
         return html;
     }
