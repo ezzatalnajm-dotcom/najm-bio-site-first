@@ -194,7 +194,7 @@ function expire() {
   if(ss&&ss.s&&ss.g&&String(ss.s).length>=8&&String(ss.g).length>=8){
     run('apiLogin',[ss.s,ss.g],function(j){
       if(j&&j.ok&&j.token){start(j)}
-      else{$('login').style.display='flex';$('err').textContent=j?(MSG[j.reason]||'تعذّر الدخول.'):'تعذّر الاتصال. حاول مرة أخرى.'}
+      else{$('login').style.display='flex';$('err').textContent=j?(MSG[j.reason]||'تعذّر الدخول.'):'تعذّر الاتصال. حاول مرة أخرى.';if(j&&j.reason==='review'){var L=$('login').querySelectorAll('label,button');for(var q=0;q<L.length;q++)L[q].style.display='none'}}
     });
   } else { $('login').style.display='flex'; }
 })();
