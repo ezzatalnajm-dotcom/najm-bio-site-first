@@ -51,7 +51,7 @@ var S={token:'',who:null,units:[],u:null,idx:0,cache:{},busy:{}};
 function run(fn,args,ok,bad){var o=fn==='apiLogin'?{a:'login',s:String(args[0]).replace(/\D/g,''),g:String(args[1]).replace(/\D/g,'')}:{a:'page',t:args[0],u:args[1],n:args[2]};
  fetch(GW,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(ok).catch(bad||function(){ok(null)})}
 function enter(j){S.token=j.token;S.who={name:j.name,phone:j.phone};S.units=j.units;$('s').value='974';$('g').value='974';$('login').style.display='none';if(UNIT){var uu=S.units.filter(function(x){return x.id===UNIT})[0];if(uu){$('mn').style.display='none';open_(uu)}else menu()}else menu();}
-(function(){var ss=null;try{ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null')}catch(e){}
+(function(){var ss=null;try{ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null')}catch(e){} try{var hh=JSON.parse(localStorage.getItem('najm_unit_hand')||'null');localStorage.removeItem('najm_unit_hand');var ag=hh?Date.now()-hh.t:0;if(!(ss&&ss.s&&ss.g)&&hh&&hh.s&&hh.g&&ag<120000&&ag>-5000)ss={s:hh.s,g:hh.g}}catch(e){}
  if(ss&&ss.s&&ss.g&&String(ss.s).length>=8&&String(ss.g).length>=8){
   run('apiLogin',[ss.s,ss.g],function(j){if(j&&j.ok&&j.token)enter(j);else{$('login').style.display='flex';$('err').textContent=j?(MSG[j.reason]||'تعذّر الدخول.'):'تعذّر الاتصال. حاول مرة أخرى.';if(j&&j.reason==='no_match'){$('err').textContent='الاشتراك غير مفعّل.';var L=$('login').querySelectorAll('label,button');for(var q=0;q<L.length;q++)L[q].style.display='none'}}})
  } else $('login').style.display='flex';
