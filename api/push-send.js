@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
   let sent = 0; const gone = [];
   await Promise.all(subs.map(async s => {
     if (b.test && !s.test) return;
-    try { await webpush.sendNotification(JSON.parse(s.sub), payload, { TTL: 86400 }); sent++; }
+    try { await webpush.sendNotification(JSON.parse(s.sub), payload, { TTL: 86400, urgency: 'high' }); sent++; }
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) gone.push(s.id); }
   }));
   if (gone.length) await fetch(process.env.STORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'del', key: process.env.STORE_KEY, ids: gone }) });
