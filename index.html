@@ -1408,7 +1408,7 @@
         if (!a) return;
         ev.preventDefault();
         if (!currentUser) { alert('سجّل دخولك أولاً من صفحة المشتركين ثم افتح الاختبار.'); return; }
-        try { sessionStorage.setItem('najm_unit_sess', JSON.stringify({ s: currentUser.phone, g: currentUser.parent })); } catch (e) {}
+        try { sessionStorage.setItem('najm_unit_sess', JSON.stringify({ s: currentUser.phone, g: currentUser.parent })); } catch (e) {} try { localStorage.setItem('najm_unit_hand', JSON.stringify({ s: currentUser.phone, g: currentUser.parent, t: Date.now() })); } catch (e) {}
         var w = window.open(a.href, '_blank');
         if (!w) location.href = a.href;
     }, true);
