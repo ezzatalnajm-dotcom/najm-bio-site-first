@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<title>شرائح الشرح</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<style>
+:root{--page:#fdfbf9;--ink:#4a3431;--ink2:#7d6a66;--hair:#e4dcd6}
+html,body{margin:0;height:100%;background:var(--page);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow:hidden;-webkit-user-select:none;user-select:none}
+#login,#menu{max-width:380px;margin:0 auto;padding:28px 16px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:22px;margin:0 0 4px;text-align:center;font-weight:600}
+label{display:flex;flex-direction:column;gap:4px;font-size:15px}
+input{font-size:18px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:#fff;color:var(--ink);direction:ltr;-webkit-user-select:text;user-select:text}
+.big{min-height:48px;border-radius:24px;border:0;background:var(--ink);color:var(--page);font-size:17px;cursor:pointer}
+.big:disabled{opacity:.6}
+#err{min-height:22px;margin:0;color:#a33;text-align:center;font-size:14px}
+#menu,#app{display:none}
+#app{height:100%;flex-direction:column}
+#bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px;flex:0 0 auto}
+.btn{min-width:48px;min-height:44px;border-radius:22px;border:1px solid var(--hair);background:var(--page);color:var(--ink);font-size:20px;cursor:pointer}
+.btn:disabled{opacity:.35}
+#cnt{min-width:90px;text-align:center;color:var(--ink2);font-size:15px;direction:ltr}
+#stage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;touch-action:pan-y}
+#stage img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#wm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wmi{position:absolute;display:flex;flex-direction:column;align-items:center;transform:rotate(-30deg);color:rgba(60,60,60,.22);font-size:13px;line-height:1.25;white-space:nowrap}
+.wmi i{font-style:normal;font-size:10px}
+#ld{position:absolute;color:var(--ink2);font-size:15px}
+</style>
+</head>
+<body>
+<form id="login" style="display:none" onsubmit="return false">
+<h1>دخول الشرائح</h1>
+<label>هاتف الطالب<input id="s" inputmode="tel" autocomplete="off" value="974"></label>
+<label>هاتف ولي الأمر<input id="g" inputmode="tel" autocomplete="off" value="974"></label>
+<button type="button" class="big" id="go">دخول</button>
+<p id="err" role="alert"></p>
+</form>
+<div id="menu"><h1>اختار الوحدة</h1><div id="ul" style="display:flex;flex-direction:column;gap:10px"></div></div>
+<div id="app">
+<div id="bar"><button class="btn" id="pv" aria-label="السابق">&#8594;</button><span id="cnt"></span><button class="btn" id="nx" aria-label="التالي">&#8592;</button><button class="btn" id="mn" style="font-size:14px">الوحدات</button></div>
+<div id="stage"><span id="ld">...</span><div id="wm"></div></div>
+</div>
+<script>
+var MSG={missing:'اكتب رقم الطالب ورقم ولي الأمر.',no_match:'البيانات غير مطابقة أو الاشتراك غير مفعّل.',locked:'محاولات كثيرة. جرّب بعد ١٥ دقيقة.'};
+var $=function(i){return document.getElementById(i)};
+var GW='https://script.google.com/macros/s/AKfycbzV83-dJhuBaRkYPnx7VJf2G-qLw7wHP_8STC3kDrm6YjwVBwAzFfC6UQGiJhrv8Ee1pA/exec';
+var UNIT=Number(new URLSearchParams(location.search).get('u'))||0;
+var S={token:'',who:null,units:[],u:null,idx:0,cache:{},busy:{}};
+function run(fn,args,ok,bad){var o=fn==='apiLogin'?{a:'login',s:String(args[0]).replace(/\D/g,''),g:String(args[1]).replace(/\D/g,'')}:{a:'page',t:args[0],u:args[1],n:args[2]};
+ fetch(GW,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(ok).catch(bad||function(){ok(null)})}
+function enter(j){S.token=j.token;S.who={name:j.name,phone:j.phone};S.units=j.units;$('s').value='974';$('g').value='974';$('login').style.display='none';if(UNIT){var uu=S.units.filter(function(x){return x.id===UNIT})[0];if(uu){$('mn').style.display='none';open_(uu)}else menu()}else menu();}
+(function(){var ss=null;try{ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null')}catch(e){}
+ if(ss&&ss.s&&ss.g&&String(ss.s).length>=8&&String(ss.g).length>=8){
+  run('apiLogin',[ss.s,ss.g],function(j){if(j&&j.ok&&j.token)enter(j);else{$('login').style.display='flex';$('err').textContent=j?(MSG[j.reason]||'تعذّر الدخول.'):'تعذّر الاتصال. حاول مرة أخرى.';if(j&&j.reason==='no_match'){$('err').textContent='الاشتراك غير مفعّل.';var L=$('login').querySelectorAll('label,button');for(var q=0;q<L.length;q++)L[q].style.display='none'}}})
+ } else $('login').style.display='flex';
+})();
+$('go').onclick=submit;
+['s','g'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')submit()})});
+function submit(){var b=$('go');if(b.disabled)return;b.disabled=true;b.textContent='...';$('err').textContent='';
+ run('apiLogin',[$('s').value,$('g').value],function(j){b.disabled=false;b.textContent='دخول';
+  if(j&&j.ok&&j.token){S.token=j.token;S.who={name:j.name,phone:j.phone};S.units=j.units;$('s').value='974';$('g').value='974';$('login').style.display='none';if(UNIT){var uu=S.units.filter(function(x){return x.id===UNIT})[0];if(uu){$('mn').style.display='none';open_(uu)}else menu()}else menu();}
+  else $('err').textContent=j?(MSG[j.reason]||'تعذّر الدخول.'):'تعذّر الاتصال. حاول مرة أخرى.'})}
+function menu(){$('app').style.display='none';$('menu').style.display='flex';var l=$('ul');l.innerHTML='';
+ S.units.forEach(function(u){var b=document.createElement('button');b.className='big';b.textContent=u.title;b.onclick=function(){open_(u)};l.appendChild(b)})}
+function open_(u){S.u=u;S.idx=0;S.cache={};S.busy={};$('menu').style.display='none';$('app').style.display='flex';wm();show()}
+function wm(){var w=$('wm');w.innerHTML='';var TP=[12,12,58,58],LF=[6,52,6,52];for(var k=0;k<4;k++){var it=document.createElement('div');it.className='wmi';it.style.top=TP[k]+'%';it.style.left=LF[k]+'%';
+ var a=document.createElement('span');a.textContent=S.who.name;var b=document.createElement('span');b.textContent=S.who.phone;b.dir='ltr';
+ var c=document.createElement('i');c.textContent='أستاذ عزت نجم الأحياء';it.appendChild(a);it.appendChild(b);it.appendChild(c);w.appendChild(it)}}
+function fitWm(im){im=im||$('stage').querySelector('img');if(!im)return;var w=$('wm'),s=$('stage').getBoundingClientRect(),r=im.getBoundingClientRect();w.style.inset='auto';w.style.left=(r.left-s.left)+'px';w.style.top=(r.top-s.top)+'px';w.style.width=r.width+'px';w.style.height=r.height+'px'}
+window.addEventListener('resize',function(){fitWm()});
+function key(n){return S.u.id+'_'+n}
+function get(n,cb){var k=key(n);if(S.cache[k]){cb(S.cache[k]);return}
+ if(S.busy[k]){S.busy[k].push(cb);return}S.busy[k]=[cb];
+ run('apiSlide',[S.token,S.u.id,n],function(r){var q=S.busy[k];delete S.busy[k];
+  if(r&&r.ok){S.cache[k]=r.data;q.forEach(function(f){f(r.data)})}
+  else if(r&&r.reason==='denied'){expire()}else{q.forEach(function(f){f(null)})}})}
+function show(){var sl=S.u.slides,n=sl[S.idx];$('cnt').textContent=(S.idx+1)+' / '+sl.length;
+ $('pv').disabled=S.idx<=0;$('nx').disabled=S.idx>=sl.length-1;
+ var old=$('stage').querySelector('img');if(old)old.remove();$('ld').style.display='block';var my=S.idx;
+ get(n,function(d){if(my!==S.idx)return;if(!d){$('ld').textContent='تعذّر التحميل، جرّب مرة أخرى';return}
+  $('ld').textContent='...';var im=new Image();im.draggable=false;im.alt='';im.onload=function(){if(my!==S.idx)return;$('ld').style.display='none';$('stage').insertBefore(im,$('wm'));fitWm(im)};im.src=d});
+ [1,2].forEach(function(o){if(sl[S.idx+o])get(sl[S.idx+o],function(){})})}
+function go(d){var n=S.idx+d;if(n<0||n>=S.u.slides.length)return;S.idx=n;show()}
+$('nx').onclick=function(){go(1)};$('pv').onclick=function(){go(-1)};$('mn').onclick=menu;
+document.addEventListener('keydown',function(e){if($('app').style.display!=='flex')return;if(e.key==='ArrowRight')go(-1);if(e.key==='ArrowLeft')go(1)});
+var tx=null;$('stage').addEventListener('touchstart',function(e){tx=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
+$('stage').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>60)go(dx<0?-1:1)});
+function expire(){S.token='';S.cache={};$('app').style.display='none';$('menu').style.display='none';$('login').style.display='flex';$('err').textContent='انتهت الجلسة أو الاشتراك غير مفعّل. ادخل من جديد.'}
+document.addEventListener('contextmenu',function(e){if($('login').style.display==='none')e.preventDefault()});
+document.addEventListener('dragstart',function(e){e.preventDefault()});
+</script>
+</body>
+</html>
