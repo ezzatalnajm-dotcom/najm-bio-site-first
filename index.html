@@ -1958,5 +1958,55 @@ function renderSpecialSection(panelId, sp, items) {
     loadTopStudents();
     loadAbout();
 </script>
+<script>
+/* ===== تفعيل الإشعارات الفورية (push) ===== */
+(function () {
+    var PUB = "BIgb7o_7G3ha_JX24I3nmmWvFrTwjlE4zWKA-ddzu1GT-Ma14ZF8oOMTcWpdOX601YV2tQWKsV_ZLsKatkIf0gA", STORE = "https://script.google.com/macros/s/AKfycbwyAhkM3_2qgQPF0mXRAYQE7FbS6gOEw_DxHN5h1kLhtPHxKEc6kfpK2KGn6KXaF92e/exec";
+    function u8(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = (s + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b); return Uint8Array.from(Array.prototype.map.call(r, function (c) { return c.charCodeAt(0); })); }
+    function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+    function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+    function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+    async function subscribe() {
+        var reg = await navigator.serviceWorker.ready;
+        var perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (perm !== 'granted') return 'denied';
+        var sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(PUB) });
+        await fetch(STORE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'sub', sub: sub.toJSON() }) });
+        try { localStorage.setItem('najm_push_on', '1'); } catch (e) {}
+        return 'ok';
+    }
+    window.najmEnablePush = async function (btn) {
+        try {
+            if (btn) { btn.disabled = true; btn.textContent = '...'; }
+            var r = await subscribe();
+            if (btn) btn.textContent = r === 'ok' ? '✅ تم تفعيل الإشعارات' : '❌ لم يتم السماح بالإشعارات';
+        } catch (e) { if (btn) { btn.disabled = false; btn.textContent = '❌ تعذّر التفعيل، حاول مرة أخرى'; } }
+    };
+    function pushBlock() {
+        if (!supported()) {
+            return isIOS() && !standalone()
+                ? '<div class="notif-item notif-empty">لتفعيل الإشعارات الفورية: ثبّت التطبيق أولًا من «ثبت التطبيق» ثم افتحه من الشاشة الرئيسية</div>'
+                : '';
+        }
+        if (Notification.permission === 'denied') return '';
+        var on = Notification.permission === 'granted' && localStorage.getItem('najm_push_on') === '1';
+        if (on) return '<div class="notif-item notif-empty">✅ الإشعارات الفورية مفعّلة</div>';
+        return '<div class="notif-item" style="text-align:center"><button type="button" onclick="najmEnablePush(this)" style="background:#1e5a7a;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer">🔔 فعّل الإشعارات الفورية</button></div>';
+    }
+    var orig = window.toggleNotifDropdown;
+    if (typeof orig === 'function') {
+        window.toggleNotifDropdown = function () {
+            orig.apply(this, arguments);
+            try {
+                var dd = document.getElementById('notifDropdown');
+                if (dd && dd.classList.contains('show')) dd.insertAdjacentHTML('beforeend', pushBlock());
+            } catch (e) {}
+        };
+    }
+    /* مجدّد الاشتراك بصمت لو الإذن ممنوح من قبل */
+    try { if (supported() && Notification.permission === 'granted' && localStorage.getItem('najm_push_on') === '1') subscribe().catch(function () {}); } catch (e) {}
+})();
+</script>
 </body>
 </html>
