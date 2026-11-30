@@ -2006,6 +2006,18 @@ function renderSpecialSection(panelId, sp, items) {
     }
     /* مجدّد الاشتراك بصمت لو الإذن ممنوح من قبل */
     try { if (supported() && Notification.permission === 'granted' && localStorage.getItem('najm_push_on') === '1') subscribe().catch(function () {}); } catch (e) {}
+    /* اشتراك تلقائي: يطلب الإذن مرة عند أول فتح (وبعدها مرة كل 3 أيام لو اتجاهل) */
+    try {
+        if (supported() && Notification.permission === 'granted') { subscribe().catch(function () {}); }
+        else if (supported() && Notification.permission === 'default') {
+            var last = +localStorage.getItem('najm_push_asked') || 0;
+            if (Date.now() - last > 3 * 864e5) {
+                var go = function () { try { localStorage.setItem('najm_push_asked', String(Date.now())); } catch (e) {} subscribe().catch(function () {}); };
+                if (isIOS()) { if (standalone()) document.addEventListener('click', go, { once: true }); }
+                else setTimeout(function () { if (document.visibilityState === 'visible') go(); }, 3000);
+            }
+        }
+    } catch (e) {}
 })();
 </script>
 </body>
