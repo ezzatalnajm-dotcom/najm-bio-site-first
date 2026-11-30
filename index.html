@@ -1994,13 +1994,32 @@ function renderSpecialSection(panelId, sp, items) {
         if (on) return '<div class="notif-item notif-empty">✅ الإشعارات الفورية مفعّلة</div>';
         return '<div class="notif-item" style="text-align:center"><button type="button" onclick="najmEnablePush(this)" style="background:#1e5a7a;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer">🔔 فعّل الإشعارات الفورية</button></div>';
     }
+    /* سجل الإشعارات السابقة داخل الجرس */
+    function najmLoadHist(dd) {
+        var box = document.createElement('div');
+        var h = document.createElement('div'); h.className = 'notif-item'; h.style.cssText = 'font-weight:800;background:#f4f8fb'; h.textContent = '📩 رسائل الإشعارات السابقة';
+        var list = document.createElement('div');
+        var w = document.createElement('div'); w.className = 'notif-item notif-empty'; w.textContent = '...'; list.appendChild(w);
+        box.appendChild(h); box.appendChild(list); dd.appendChild(box);
+        fetch(STORE + '?action=history&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+            list.textContent = '';
+            if (!d || !d.ok || !d.items || !d.items.length) { var e0 = document.createElement('div'); e0.className = 'notif-item notif-empty'; e0.textContent = 'لا توجد رسائل سابقة'; list.appendChild(e0); return; }
+            d.items.forEach(function (it) {
+                var el = document.createElement('div'); el.className = 'notif-item';
+                var b = document.createElement('div'); b.style.fontWeight = '700'; b.textContent = it.body;
+                var tm = document.createElement('div'); tm.style.cssText = 'font-size:11px;color:#8a99a8;margin-top:4px';
+                try { tm.textContent = new Date(it.ts).toLocaleString('ar-QA', { timeZone: 'Asia/Qatar', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (x) { tm.textContent = String(it.ts).slice(0, 16).replace('T', ' '); }
+                el.appendChild(b); el.appendChild(tm); list.appendChild(el);
+            });
+        }).catch(function () { list.textContent = ''; var e1 = document.createElement('div'); e1.className = 'notif-item notif-empty'; e1.textContent = 'تعذّر تحميل الرسائل السابقة'; list.appendChild(e1); });
+    }
     var orig = window.toggleNotifDropdown;
     if (typeof orig === 'function') {
         window.toggleNotifDropdown = function () {
             orig.apply(this, arguments);
             try {
                 var dd = document.getElementById('notifDropdown');
-                if (dd && dd.classList.contains('show')) dd.insertAdjacentHTML('beforeend', pushBlock());
+                if (dd && dd.classList.contains('show')) dd.insertAdjacentHTML('beforeend', pushBlock()); if (dd && dd.classList.contains('show')) najmLoadHist(dd);
             } catch (e) {}
         };
     }
