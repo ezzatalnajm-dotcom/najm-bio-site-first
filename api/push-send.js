@@ -28,5 +28,6 @@ module.exports = async (req, res) => {
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) gone.push(s.id); }
   }));
   if (gone.length) await fetch(process.env.STORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'del', key: process.env.STORE_KEY, ids: gone }) });
+  if (!b.test && sent > 0) { try { await fetch(process.env.STORE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'log', key: process.env.STORE_KEY, ts: Date.now(), title, body }), redirect: 'follow' }); } catch (e) {} }
   res.status(200).json({ ok: true, total: subs.length, sent, removed: gone.length });
 };
