@@ -1,0 +1,25 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تجربة الإشعارات</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:30px auto;padding:16px;text-align:center}button{font-size:18px;padding:12px 22px;border:0;border-radius:10px;background:#1e5a7a;color:#fff;margin:8px}input{font-size:16px;padding:8px;width:90%;margin:4px}#m{margin-top:14px;color:#333}</style></head><body>
+<h2>🔔 تجربة إشعارات منصة النجم</h2><p>صفحة تجريبية للمراجعة فقط</p>
+<button id="b">فعّل الإشعارات</button><div id="m"></div><hr>
+<h3>إرسال تجريبي (للمعلم)</h3><input id="k" type="password" placeholder="مفتاح الإرسال"><input id="t" placeholder="العنوان" value="منصة النجم"><input id="x" placeholder="النص" value="هذا إشعار تجريبي ✅"><button id="s">إرسال للأجهزة التجريبية فقط</button><div id="r"></div>
+<script>
+const PUB="BIgb7o_7G3ha_JX24I3nmmWvFrTwjlE4zWKA-ddzu1GT-Ma14ZF8oOMTcWpdOX601YV2tQWKsV_ZLsKatkIf0gA", STORE="https://script.google.com/macros/s/AKfycbwyAhkM3_2qgQPF0mXRAYQE7FbS6gOEw_DxHN5h1kLhtPHxKEc6kfpK2KGn6KXaF92e/exec";
+const m=t=>document.getElementById('m').textContent=t;
+function u8(s){const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)));}
+document.getElementById('b').onclick=async()=>{
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)) return m('المتصفح لا يدعم الإشعارات. على الآيفون ثبّت التطبيق على الشاشة الرئيسية أولاً.');
+  const reg=await navigator.serviceWorker.register('/push-stage/sw.js',{scope:'/push-stage/'});
+  await navigator.serviceWorker.ready;
+  if(await Notification.requestPermission()!=='granted') return m('لم يتم السماح بالإشعارات.');
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUB)});
+  await fetch(STORE,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'sub',sub:sub.toJSON(),test:true})});
+  m('✅ تم التفعيل (جهاز تجريبي)');
+ }catch(e){m('خطأ: '+e.message);}
+};
+document.getElementById('s').onclick=async()=>{
+ const r=await fetch('/api/push-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:document.getElementById('k').value,title:document.getElementById('t').value,body:document.getElementById('x').value,test:true})});
+ document.getElementById('r').textContent=await r.text();
+};
+</script></body></html>
