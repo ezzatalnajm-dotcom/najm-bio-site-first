@@ -19,7 +19,12 @@ self.addEventListener('push', (e) => {
         body: d.body || '',
         data: { url: d.url || '/' },
         dir: 'rtl',
-        lang: 'ar'
+        lang: 'ar',
+        tag: 'najm-' + Date.now(),
+        renotify: true,
+        silent: false,
+        vibrate: [200, 100, 200],
+        requireInteraction: false
     }));
 });
 
