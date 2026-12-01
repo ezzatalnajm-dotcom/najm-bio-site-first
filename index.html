@@ -654,7 +654,7 @@
 <!-- Login Modal -->
 <div class="modal-overlay" id="loginModal">
     <div class="modal-box">
-        <h3>🔐 تسجيل الدخول - المحتوى المشترك</h3>
+        <h3>🔐 تسجيل الدخول - المحتوى الخاص</h3>
         <div class="form-group">
             <label>هاتف الطالب</label>
             <div class="phone-row">
@@ -721,7 +721,7 @@
 <!-- Choose Modal (تبويب مشترك) -->
 <div class="modal-overlay" id="chooseModal">
     <div class="modal-box">
-        <h3>🔓 المحتوى المشترك</h3>
+        <h3>🔓 المحتوى الخاص</h3>
         <p style="text-align:center;color:#718096;font-weight:600;line-height:1.8;margin:-6px 0 16px;">اختر ما يناسبك:</p>
         <button class="btn-primary" style="font-size:17px;padding:14px;" onclick="chooseLogin()">🔐 لدي حساب</button>
         <button class="btn-secondary" style="font-size:17px;padding:14px;" onclick="chooseRegister()">📝 تسجيل جديد</button>
@@ -1615,8 +1615,8 @@ function renderSpecialSection(panelId, sp, items) {
         if (!currentUser) {
             panel.innerHTML = `<div style="text-align:center;padding:60px 20px;">
                 <div style="font-size:48px;margin-bottom:15px;">🔒</div>
-                <h3 style="color:#1e5a7a;margin-bottom:10px;">المحتوى المشترك</h3>
-                <p style="color:#718096;margin-bottom:20px;">يجب تسجيل الدخول للوصول إلى المحتوى المشترك</p>
+                <h3 style="color:#1e5a7a;margin-bottom:10px;">المحتوى الخاص</h3>
+                <p style="color:#718096;margin-bottom:20px;">يجب تسجيل الدخول للوصول إلى المحتوى الخاص</p>
                 <button class="btn-primary" style="width:auto;padding:10px 30px;" onclick="showLogin()">تسجيل الدخول</button>
                 <div style="margin-top:10px"><button class="btn-secondary" style="width:auto;padding:10px 30px;" onclick="openRegister()">📝 تسجيل جديد</button></div>
                 <div style="margin-top:10px"><button class="btn-secondary" style="width:auto;padding:10px 30px;" onclick="switchTab('public')">📖 تصفح عام</button></div>
