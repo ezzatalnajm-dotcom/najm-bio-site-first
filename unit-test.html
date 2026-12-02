@@ -27,6 +27,7 @@ var msg=document.getElementById('msg');
 function say(t){msg.style.display='block';msg.textContent=t}
 function post(o){return fetch(GW,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
 var sess=null;try{sess=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null')}catch(e){}
+if(!sess){try{sess=JSON.parse(localStorage.getItem('najm_unit_hand')||'null')}catch(e){}}
 if(!sess||!sess.s||!sess.g||!(unit>=1&&unit<=3)){say('ادخل من التطبيق بحسابك أولاً ثم افتح الاختبار من صفحة المحتوى.');return}
 ['contextmenu','dragstart','copy','cut','selectstart'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault()})});
 document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&'spcua'.indexOf(k)>-1||k==='printscreen'||e.key==='F12')e.preventDefault()});

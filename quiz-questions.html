@@ -191,6 +191,7 @@ function expire() {
 }
 (function(){
   var ss=null; try{ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null')}catch(e){}
+  if(!ss){try{ss=JSON.parse(localStorage.getItem('najm_unit_hand')||'null')}catch(e){}}
   if(ss&&ss.s&&ss.g&&String(ss.s).length>=8&&String(ss.g).length>=8){
     run('apiLogin',[ss.s,ss.g],function(j){
       if(j&&j.ok&&j.token){start(j)}

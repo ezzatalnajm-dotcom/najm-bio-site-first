@@ -1234,6 +1234,7 @@
         const match = { name: d.name };
 
         currentUser = { name: match.name || match['اسم الطالب'] || match['الاسم'] || 'طالب', phone, parent };
+        najmHandoff();
         const rememberEl = document.getElementById('rememberMe');
         if (rememberEl && rememberEl.checked) {
             localStorage.setItem('najm_shared_user', JSON.stringify({
@@ -1327,12 +1328,22 @@
         currentUser = null;
         solvedExamKeys = null;
         localStorage.removeItem('najm_shared_user');
+        najmHandoffClear();
         updateHeaderAuth();
         switchTab('public');
         checkForNewItems();
         hidePendingBanner();
     }
 
+    function najmHandoff() {
+        if (!currentUser) return;
+        try { sessionStorage.setItem('najm_unit_sess', JSON.stringify({ s: currentUser.phone, g: currentUser.parent })); } catch (e) {}
+        try { localStorage.setItem('najm_unit_hand', JSON.stringify({ s: currentUser.phone, g: currentUser.parent, t: Date.now() })); } catch (e) {}
+    }
+    function najmHandoffClear() {
+        try { sessionStorage.removeItem('najm_unit_sess'); } catch (e) {}
+        try { localStorage.removeItem('najm_unit_hand'); } catch (e) {}
+    }
     // استعادة تسجيل الدخول المحفوظ (تذكرني) — صالح 60 يوم
     (function restoreSharedLogin() {
         try {
@@ -1342,10 +1353,12 @@
             const maxAge = 90 * 24 * 60 * 60 * 1000;
             if (!saved.savedAt || (Date.now() - saved.savedAt) > maxAge) {
                 localStorage.removeItem('najm_shared_user');
+                najmHandoffClear();
                 return;
             }
             if (!saved.phone || !saved.parent) {
                 localStorage.removeItem('najm_shared_user');
+                najmHandoffClear();
                 return;
             }
             currentUser = {
@@ -1353,8 +1366,10 @@
                 phone: saved.phone,
                 parent: saved.parent
             };
+            najmHandoff();
         } catch (e) {
             localStorage.removeItem('najm_shared_user');
+            najmHandoffClear();
         }
     })();
 
@@ -1366,7 +1381,7 @@
             const d = await r.json();
             if (d && d.ok === false) {
                 if (d.error === 'devices' || d.error === 'blocked') { try { alert("⛔ تم إيقاف الحساب للدخول من أكثر من جهاز — تواصل مع المعلم"); } catch (e) {} }
-                currentUser = null; localStorage.removeItem('najm_shared_user'); updateHeaderAuth();
+                currentUser = null; localStorage.removeItem('najm_shared_user'); najmHandoffClear(); updateHeaderAuth();
                 if (document.getElementById('sharedPanel').classList.contains('active-panel')) switchTab('public');
             } else if (d && d.ok) {
                 checkPending();

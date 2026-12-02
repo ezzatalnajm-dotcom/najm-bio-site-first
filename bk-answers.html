@@ -32,7 +32,7 @@ var busy=false;
 document.getElementById('go').onclick=function(){if(busy)return;var S=document.getElementById('ps').value.replace(/\D/g,''),G=document.getElementById('pg').value.replace(/\D/g,'');unit=(fixedU>=1&&fixedU<=3)?fixedU:Number(document.querySelector('input[name=u]:checked').value);var er=document.getElementById('err');er.textContent='';
 if(S.length<11||G.length<11){er.textContent='اكتب الرقمين كاملين';return}
 busy=true;run(S,G,er)};
-try{var ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null');var ee=document.getElementById('err');if(ss&&ss.s&&ss.g&&fixedU>=1&&fixedU<=3){busy=true;document.getElementById('entry').style.display='none';say('جارٍ التحميل…');run(String(ss.s).replace(/\D/g,''),String(ss.g).replace(/\D/g,''),ee)}}catch(e){}
+try{var ss=JSON.parse(sessionStorage.getItem('najm_unit_sess')||'null');if(!ss){try{ss=JSON.parse(localStorage.getItem('najm_unit_hand')||'null')}catch(e2){}}var ee=document.getElementById('err');if(ss&&ss.s&&ss.g&&fixedU>=1&&fixedU<=3){busy=true;document.getElementById('entry').style.display='none';say('جارٍ التحميل…');run(String(ss.s).replace(/\D/g,''),String(ss.g).replace(/\D/g,''),ee)}}catch(e){}
 function run(S,G,er){
 post({a:'login',s:S,g:G}).then(function(L){
   if(!L.ok){busy=false;document.getElementById('entry').style.display='block';msg.style.display='none';er.textContent=(L.reason==='locked'?'محاولات كثيرة. حاول لاحقاً.':'البيانات غير مطابقة أو الاشتراك غير مفعّل');return}document.getElementById('entry').style.display='none';
