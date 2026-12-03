@@ -954,7 +954,7 @@
             const rawLevel = String(row['ظهور'] ?? row.level ?? '').trim();
 
             // ظهور = 00 (صفرين بالظبط) → مخفية تمامًا، متتضافش لأي تبويب خالص
-            if (rawLevel === '00') return;
+            if (rawLevel === '00' || rawLevel === '9') return;
 
             let level = parseInt(rawLevel, 10);
             if (isNaN(level)) level = 1;
@@ -1260,7 +1260,7 @@
         }
         const match = { name: d.name };
 
-        currentUser = { name: match.name || match['اسم الطالب'] || match['الاسم'] || 'طالب', phone, parent, online: !!d.online };
+        currentUser = { name: match.name || match['اسم الطالب'] || match['الاسم'] || 'طالب', phone, parent, online: !!(d.online || d.recordings) };
         najmHandoff();
         const rememberEl = document.getElementById('rememberMe');
         if (rememberEl && rememberEl.checked) {
@@ -1418,7 +1418,7 @@
                 currentUser = null; localStorage.removeItem('najm_shared_user'); najmHandoffClear(); updateHeaderAuth();
                 if (document.getElementById('sharedPanel').classList.contains('active-panel')) switchTab('public');
             } else if (d && d.ok) {
-                currentUser.online = !!d.online;
+                currentUser.online = !!(d.online || d.recordings);
                 if (!currentUser.online && window._onlineRows) { window._onlineRows = null; refreshContentFromCache(); }
                 updateHeaderAuth();
                 if (currentUser.online) {
@@ -2123,4 +2123,4 @@ function renderSpecialSection(panelId, sp, items) {
 })();
 </script>
 </body>
-    </html>
+                </html>
