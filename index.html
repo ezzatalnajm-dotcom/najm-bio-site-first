@@ -604,6 +604,7 @@
         <button class="tab-btn" onclick="switchTab('shared')">🔓 خاص</button>
         <button class="tab-btn" onclick="switchTab('about')">👨‍🏫 لمحة عني</button>
         <button class="tab-btn" onclick="switchTab('topstudents')">🏆 المتفوقون</button>
+        <button class="tab-btn" id="onlineTabBtn" style="display:none" onclick="switchTab('online')">🌐 الأونلاين</button>
     </div>
 
     <!-- تذكير: ملفات جديدة لم تُفتح (للمشتركين المسجّل دخولهم) -->
@@ -613,6 +614,7 @@
     <div id="publicPanel" class="panel active-panel"></div>
     <div id="sharedPanel" class="panel"></div>
     <div id="premiumPanel" class="panel"></div>
+    <div id="onlinePanel" class="panel"></div>
 
     <!-- About Me Panel -->
     <div id="aboutPanel" class="panel">
@@ -1298,6 +1300,9 @@
     function updateHeaderAuth() {
         const b = document.getElementById('hdrRegBtn');
         if (b) b.style.display = currentUser ? 'none' : 'inline-block';
+        const ot = document.getElementById('onlineTabBtn');
+        if (ot) ot.style.display = (currentUser && currentUser.online) ? '' : 'none';
+        if ((!currentUser || !currentUser.online) && document.getElementById('onlinePanel').classList.contains('active-panel')) switchTab(currentUser ? 'shared' : 'public');
     }
     // ======================== شاشة الاختيار (تبويب مشترك) ========================
     function openChoose() {
@@ -1415,6 +1420,11 @@
             } else if (d && d.ok) {
                 currentUser.online = !!d.online;
                 if (!currentUser.online && window._onlineRows) { window._onlineRows = null; refreshContentFromCache(); }
+                updateHeaderAuth();
+                if (currentUser.online) {
+                    const ap = document.querySelector('.panel.active-panel');
+                    if (ap && (ap.id === 'sharedPanel' || ap.id === 'publicPanel')) switchTab('online');
+                }
                 checkPending();
                 loadSolvedExams();
                 loadOnlineRows();
@@ -1507,7 +1517,7 @@
         return String(id == null ? '' : id).replace(/^(U\d+L\d+)_P1_(P[23])_/i, '$1_$2_');
     }
     function examStatusBadge(link, panelId) {
-        if (panelId !== 'shared' || !currentUser || !solvedExamKeys) return '';
+        if ((panelId !== 'shared' && panelId !== 'online') || !currentUser || !solvedExamKeys) return '';
         const code = examCodeFromLink(link);
         if (!code) return '';
         const k = normExamId(code);
@@ -1540,7 +1550,7 @@
     function revisionVisible(item, panelId) {
         if (item.level === undefined) return true;
         if (panelId === 'public') return item.level === 0 || item.level === 1;
-        if (panelId === 'shared') return item.level !== 3;
+        if (panelId === 'shared' || panelId === 'online') return item.level !== 3;
         return false;
     }
 
@@ -1687,6 +1697,25 @@ function renderSpecialSection(panelId, sp, items) {
         }, 100);
     }
 
+    // c51: قسم الأونلاين — يظهر فقط لطالب الحالة 3: كل محتوى المشتركين + صفوف ظهور 5 (الملزمتان)
+    function renderOnlinePanel() {
+        const panel = document.getElementById('onlinePanel');
+        if (!panel || !currentUser || !currentUser.online) return;
+        let html = `<div class="user-badge">
+            <span>👤 مرحباً، ${currentUser.name}</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button class="logout-btn" onclick="logout()">خروج</button>
+            </div>
+        </div>`;
+        html += `<div style="margin:10px 12px;padding:12px 14px;background:#e8f4fd;border:2px solid #1e5a7a;border-radius:12px;color:#1e5a7a;font-size:14px;line-height:1.8">🌐 قسم الأونلاين: كل محتوى المشتركين + الملزمتين. <b>نشر الملزمة غير مسموح</b>، وكل نسخة تُحمَّل تحمل اسم الطالب ورقم هاتفه.</div>`;
+        html += renderUnits('online', sharedData, true, true);
+        panel.innerHTML = html;
+        setTimeout(() => {
+            let first = document.querySelector('#onlinePanel .unit-header');
+            if (first) first.click();
+        }, 100);
+    }
+
     function renderPremiumPanel() {
         const panel = document.getElementById('premiumPanel');
         let html = renderUnits('premium', premiumData, false, false);
@@ -1788,7 +1817,7 @@ function renderSpecialSection(panelId, sp, items) {
     window.switchTab = function(tab) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active-panel'));
-        const tabMap = { public: 0, shared: 1, about: 2, topstudents: 3 };
+        const tabMap = { public: 0, shared: 1, about: 2, topstudents: 3, online: 4 };
         document.querySelectorAll('.tab-btn')[tabMap[tab]].classList.add('active');
 
         if (tab === 'public') {
@@ -1799,12 +1828,19 @@ function renderSpecialSection(panelId, sp, items) {
             if (!currentUser) {
                 renderSharedPanel();
                 openChoose();
+            } else if (currentUser.online) {
+                switchTab('online');
+                return;
             } else {
                 renderSharedPanel();
             }
         } else if (tab === 'premium') {
             document.getElementById('premiumPanel').classList.add('active-panel');
             renderPremiumPanel();
+        } else if (tab === 'online') {
+            if (!currentUser || !currentUser.online) { switchTab(currentUser ? 'shared' : 'public'); return; }
+            document.getElementById('onlinePanel').classList.add('active-panel');
+            renderOnlinePanel();
         } else if (tab === 'about') {
             document.getElementById('aboutPanel').classList.add('active-panel');
         } else if (tab === 'topstudents') {
@@ -2087,4 +2123,4 @@ function renderSpecialSection(panelId, sp, items) {
 })();
 </script>
 </body>
-</html>
+    </html>
