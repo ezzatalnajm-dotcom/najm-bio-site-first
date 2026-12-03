@@ -918,7 +918,32 @@
         return '📘';
     }
 
+    // c49: ملازم الأونلاين (ظهور 5) لا تأتي في القائمة العامة؛ تُجلب بعد الدخول لطالب الحالة 3 فقط وتُعامل كمستوى 2
+    window._onlineRows = null;
+    async function loadOnlineRows() {
+        if (!currentUser || !currentUser.online) return;
+        try {
+            const r = await fetchT(GOOGLE_SCRIPT_URL + '?action=online&phone=' + encodeURIComponent(currentUser.phone) + '&parent=' + encodeURIComponent(currentUser.parent) + '&t=' + Date.now(), null, 25000);
+            const d = await r.json();
+            window._onlineRows = (d && d.ok && Array.isArray(d.rows)) ? d.rows : null;
+        } catch (e) { return; }
+        refreshContentFromCache();
+    }
+    function refreshContentFromCache() {
+        try {
+            const c = localStorage.getItem('bio_content_cache');
+            if (!c) return;
+            const x = applyContentRows(JSON.parse(c));
+            publicData = x.pub; sharedData = x.shr; premiumData = x.prem;
+            REVISION_FIRST = x.revFirst; REVISION_SECOND = x.revSecond;
+            renderPublicPanel();
+            if (currentUser) renderSharedPanel();
+        } catch (e) {}
+    }
     function applyContentRows(rows) {
+        if (currentUser && currentUser.online && window._onlineRows && window._onlineRows.length) {
+            rows = rows.concat(window._onlineRows.map(r => Object.assign({}, r, { 'ظهور': '2' })));
+        }
         const pub = {}, shr = {}, prem = {};
         UNITS.forEach(u => { pub[u.id] = []; shr[u.id] = []; prem[u.id] = []; });
         SPECIAL_SECTIONS.forEach(sp => { pub[sp.key] = []; shr[sp.key] = []; prem[sp.key] = []; });
@@ -1233,7 +1258,7 @@
         }
         const match = { name: d.name };
 
-        currentUser = { name: match.name || match['اسم الطالب'] || match['الاسم'] || 'طالب', phone, parent };
+        currentUser = { name: match.name || match['اسم الطالب'] || match['الاسم'] || 'طالب', phone, parent, online: !!d.online };
         najmHandoff();
         const rememberEl = document.getElementById('rememberMe');
         if (rememberEl && rememberEl.checked) {
@@ -1253,6 +1278,7 @@
         checkForNewItems();
         checkPending();
         loadSolvedExams();
+        loadOnlineRows();
     }
 
     function openTg(k) {
@@ -1325,7 +1351,10 @@
     }
 
     function logout() {
+        const _wasOnline = !!(currentUser && currentUser.online);
         currentUser = null;
+        window._onlineRows = null;
+        if (_wasOnline) refreshContentFromCache();
         solvedExamKeys = null;
         localStorage.removeItem('najm_shared_user');
         najmHandoffClear();
@@ -1384,8 +1413,11 @@
                 currentUser = null; localStorage.removeItem('najm_shared_user'); najmHandoffClear(); updateHeaderAuth();
                 if (document.getElementById('sharedPanel').classList.contains('active-panel')) switchTab('public');
             } else if (d && d.ok) {
+                currentUser.online = !!d.online;
+                if (!currentUser.online && window._onlineRows) { window._onlineRows = null; refreshContentFromCache(); }
                 checkPending();
                 loadSolvedExams();
+                loadOnlineRows();
             }
         } catch (e) {}
     })();
