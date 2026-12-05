@@ -945,7 +945,31 @@
     }
     function applyContentRows(rows) {
         if (currentUser && currentUser.online && window._onlineRows && window._onlineRows.length) {
-            rows = rows.concat(window._onlineRows.map(r => Object.assign({}, r, { 'ظهور': '2' })));
+            // c52: ترتيب ملازم الأونلاين: بث ← شرح ← تدريبات ثم «إجابة تدريبات» الخاصة بالملزمة (بث 13 يبقى في آخر الوحدة)
+            const BATH_BOOKLET = {1:1,2:2,3:3,4:4,5:4,6:5,7:5,8:6,9:7,10:8,11:9,12:10,14:10,15:10};
+            const ol = window._onlineRows.map(r => Object.assign({}, r, { 'ظهور': '2' }));
+            const olKey = r => {
+                const t = String(r['العنوان'] ?? r.title ?? '').trim();
+                let m = t.match(/^بث\s+(\d+)$/);
+                if (m && BATH_BOOKLET[+m[1]]) return { b: BATH_BOOKLET[+m[1]], k: 0, n: +m[1] };
+                m = t.match(/^(شرح|تدريبات)\s+ملزمة\s+(\d+)$/);
+                if (m) return { b: +m[2], k: m[1] === 'شرح' ? 1 : 2, n: 0 };
+                return null;
+            };
+            const byB = {}, rest = [];
+            ol.forEach(r => { const k = olKey(r); if (k) { (byB[k.b] = byB[k.b] || []).push({ r, k }); } else rest.push(r); });
+            const merged = [];
+            rows.forEach(row => {
+                const t = String(row['العنوان'] ?? row.title ?? '').trim();
+                const m = t.match(/^إجابة تدريبات ملزمة\s+(\d+)$/);
+                if (m && byB[+m[1]]) {
+                    byB[+m[1]].sort((x, y) => (x.k.k - y.k.k) || (x.k.n - y.k.n)).forEach(o => merged.push(o.r));
+                    delete byB[+m[1]];
+                }
+                merged.push(row);
+            });
+            Object.keys(byB).forEach(b => byB[b].forEach(o => merged.push(o.r)));
+            rows = merged.concat(rest);
         }
         const pub = {}, shr = {}, prem = {};
         UNITS.forEach(u => { pub[u.id] = []; shr[u.id] = []; prem[u.id] = []; });
@@ -1708,7 +1732,7 @@ function renderSpecialSection(panelId, sp, items) {
                 <button class="logout-btn" onclick="logout()">خروج</button>
             </div>
         </div>`;
-        html += `<div style="margin:10px 12px;padding:12px 14px;background:#e8f4fd;border:2px solid #1e5a7a;border-radius:12px;color:#1e5a7a;font-size:14px;line-height:1.8">🌐 قسم الأونلاين: كل محتوى المشتركين + الملزمتين. <b>نشر الملزمة غير مسموح</b>، وكل نسخة تُحمَّل تحمل اسم الطالب ورقم هاتفه.</div>`;
+        html += `<div style="margin:10px 12px;padding:12px 14px;background:#e8f4fd;border:2px solid #1e5a7a;border-radius:12px;color:#1e5a7a;font-size:14px;line-height:1.8">🌐 قسم الأونلاين: كل محتوى المشتركين + ملازم الأونلاين. <b>نشر الملزمة غير مسموح</b>، وكل نسخة تُحمَّل تحمل اسم الطالب ورقم هاتفه.</div>`;
         html += renderUnits('online', sharedData, true, true);
         panel.innerHTML = html;
         setTimeout(() => {
