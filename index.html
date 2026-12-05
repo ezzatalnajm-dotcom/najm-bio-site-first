@@ -941,6 +941,8 @@
             REVISION_FIRST = x.revFirst; REVISION_SECOND = x.revSecond;
             renderPublicPanel();
             if (currentUser) renderSharedPanel();
+            const op = document.getElementById('onlinePanel');
+            if (currentUser && currentUser.online && op && op.classList.contains('active-panel')) renderOnlinePanel();
         } catch (e) {}
     }
     function applyContentRows(rows) {
@@ -1527,6 +1529,7 @@
     // يستخرج رمز الملف من الرابط للعرض فقط (لا يغيّر الروابط)
     function examCodeFromLink(link) {
         if (!link || link === '#') return '';
+        if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(String(link))) return '';
         let s = String(link).split('#')[0].split('?')[0];
         const slash = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
         if (slash >= 0) s = s.slice(slash + 1);
