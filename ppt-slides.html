@@ -24,8 +24,8 @@ input{font-size:18px;padding:10px 12px;border:1px solid var(--hair);border-radiu
 #stage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;touch-action:pan-y}
 #stage img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 #wm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.wmi{position:absolute;display:flex;flex-direction:column;align-items:center;transform:rotate(-30deg);color:rgba(60,60,60,.22);font-size:13px;line-height:1.25;white-space:nowrap}
-.wmi i{font-style:normal;font-size:10px}
+.wmc{position:absolute;inset:0;opacity:.2;font-size:13px;font-weight:700;line-height:18px;transform:rotate(-20deg) scale(1.2);white-space:nowrap;color:#000;text-shadow:0 0 2px #fff}
+.wr{height:100px;white-space:nowrap;text-align:center}.wt{display:inline-block;text-align:center;margin:0 16px;width:170px;overflow:hidden;text-overflow:ellipsis}.wt span{display:block}
 #ld{position:absolute;color:var(--ink2);font-size:15px}
 </style>
 </head>
@@ -65,9 +65,7 @@ function submit(){var b=$('go');if(b.disabled)return;b.disabled=true;b.textConte
 function menu(){$('app').style.display='none';$('menu').style.display='flex';var l=$('ul');l.innerHTML='';
  S.units.forEach(function(u){var b=document.createElement('button');b.className='big';b.textContent=u.title;b.onclick=function(){open_(u)};l.appendChild(b)})}
 function open_(u){S.u=u;S.idx=0;S.cache={};S.busy={};$('menu').style.display='none';$('app').style.display='flex';wm();show()}
-function wm(){var w=$('wm');w.innerHTML='';var TP=[12,12,58,58],LF=[6,52,6,52];for(var k=0;k<4;k++){var it=document.createElement('div');it.className='wmi';it.style.top=TP[k]+'%';it.style.left=LF[k]+'%';
- var a=document.createElement('span');a.textContent=S.who.name;var b=document.createElement('span');b.textContent=S.who.phone;b.dir='ltr';
- var c=document.createElement('i');c.textContent='أستاذ عزت نجم الأحياء';it.appendChild(a);it.appendChild(b);it.appendChild(c);w.appendChild(it)}}
+function wm(){var w=$('wm');w.innerHTML='';var wc=document.createElement('div');wc.className='wmc';w.appendChild(wc);for(var r=0;r<40;r++){var row=document.createElement('div');row.className='wr';for(var k=0;k<5;k++){var t=document.createElement('span');t.className='wt';[S.who.name,S.who.phone,'أ. عزت نجم الأحياء'].forEach(function(x){var s=document.createElement('span');s.textContent=x;t.appendChild(s)});row.appendChild(t)}wc.appendChild(row)}}
 function fitWm(im){im=im||$('stage').querySelector('img');if(!im)return;var w=$('wm'),s=$('stage').getBoundingClientRect(),r=im.getBoundingClientRect();w.style.inset='auto';w.style.left=(r.left-s.left)+'px';w.style.top=(r.top-s.top)+'px';w.style.width=r.width+'px';w.style.height=r.height+'px'}
 window.addEventListener('resize',function(){fitWm()});
 function key(n){return S.u.id+'_'+n}
