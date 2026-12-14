@@ -601,7 +601,7 @@
 
     <!-- Tabs -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('public')">📖 عام</button>
+        <button class="tab-btn active" id="publicTabBtn" onclick="switchTab('public')">📖 عام</button>
         <button class="tab-btn" onclick="switchTab('shared')">🔓 خاص</button>
         <button class="tab-btn" onclick="switchTab('about')">👨‍🏫 لمحة عني</button>
         <button class="tab-btn" onclick="switchTab('topstudents')">🏆 المتفوقون</button>
@@ -1325,6 +1325,7 @@
         document.getElementById('regModal').classList.add('show');
     }
     function updateHeaderAuth() {
+        document.getElementById('publicTabBtn').hidden = !!currentUser;
         const b = document.getElementById('hdrRegBtn');
         if (b) b.style.display = currentUser ? 'none' : 'inline-block';
         const ot = document.getElementById('onlineTabBtn');
@@ -1448,10 +1449,6 @@
                 currentUser.online = !!(d.online || d.recordings);
                 if (!currentUser.online && window._onlineRows) { window._onlineRows = null; refreshContentFromCache(); }
                 updateHeaderAuth();
-                if (currentUser.online) {
-                    const ap = document.querySelector('.panel.active-panel');
-                    if (ap && (ap.id === 'sharedPanel' || ap.id === 'publicPanel')) switchTab('online');
-                }
                 checkPending();
                 loadSolvedExams();
                 loadOnlineRows();
@@ -1856,9 +1853,6 @@ function renderSpecialSection(panelId, sp, items) {
             if (!currentUser) {
                 renderSharedPanel();
                 openChoose();
-            } else if (currentUser.online) {
-                switchTab('online');
-                return;
             } else {
                 renderSharedPanel();
             }
