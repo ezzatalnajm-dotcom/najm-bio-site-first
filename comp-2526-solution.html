@@ -23,7 +23,7 @@
   #view { position:relative; flex:1; min-height:0; background:#fff; overflow:hidden; }
   #win { position:absolute; inset:0; overflow:auto; touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; user-select:none; -webkit-user-select:none; }
   .pg { position:relative; display:block; margin-inline:auto; background:#f3f1ee; }
-  .pg img { position:absolute; top:50%; left:50%; display:block; width:var(--scan-side); max-width:none; height:auto; transform:translate(-50%,-50%) rotate(-90deg); pointer-events:none; -webkit-user-drag:none; }
+  .pg img { position:absolute; top:50%; left:50%; display:block; width:100%; max-width:none; height:auto; transform:translate(-50%,-50%); pointer-events:none; -webkit-user-drag:none; }
   .pad { width:1px; }
   .shade { position:absolute; left:0; background:rgba(40,40,40,.72); pointer-events:none; z-index:2; }
   #shT { top:0; height:24vh; }
@@ -33,7 +33,7 @@
   #wm { position:absolute; left:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:1; }
   .wmc { position:absolute; inset:0; opacity:.2; font-size:13px; font-weight:700; line-height:18px; transform:rotate(-20deg) scale(1.2); white-space:nowrap; color:#000; text-shadow:0 0 2px #fff; }
   .wr{height:100px;white-space:nowrap;text-align:center}.wt{display:inline-block;text-align:center;margin:0 16px;width:170px;overflow:hidden;text-overflow:ellipsis}.wt span{display:block}
-#shT,#shB{display:none}.pg{max-width:none}#ctl{gap:6px}#doc-title{max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--ink)}#view{background:#f5f4f1} @media(orientation:portrait){.pg{scroll-snap-align:start}} </style>
+.pg{max-width:none}#ctl{gap:6px}#doc-title{max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--ink)}#view{background:#f5f4f1} @media(orientation:portrait){.pg{scroll-snap-align:start}} </style>
 </head>
 <body>
 <form id="login" style="display:none" onsubmit="return false">
@@ -82,7 +82,7 @@ function submit() {
 }
 
 function start(j) {
-  S.token = j.token; S.pages = 18; S.who = { name: j.name, phone: j.phone };
+  S.token = j.token; S.pages = 13; S.who = { name: j.name, phone: j.phone };
   $('login').style.display = 'none'; $('app').style.display = 'flex';
   $('s').value = ''; $('g').value = '';
   build(); layout();
@@ -120,7 +120,7 @@ function layout() {
 }
 function sizePages() {
   var w = Math.round(S.W * S.zoom);
-  for (var i = 1; i <= S.pages; i++) { var d = $('p' + i); d.style.width = w + 'px'; var h = Math.round(w * DIMS[i-1][0] / DIMS[i-1][1]); d.style.height = h + 'px'; d.style.setProperty('--scan-side', h + 'px'); }
+  for (var i = 1; i <= S.pages; i++) { var d = $('p' + i); d.style.width = w + 'px'; var h = Math.round(w * DIMS[i-1][1] / DIMS[i-1][0]); d.style.height = h + 'px'; d.style.setProperty('--scan-side', h + 'px'); }
   $('zl').textContent = Math.round(S.zoom * 100) + '%';
   $('zo').disabled = S.zoom <= MINZ; $('zi').disabled = S.zoom >= MAXZ;
 }
