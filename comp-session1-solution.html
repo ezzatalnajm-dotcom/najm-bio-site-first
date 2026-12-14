@@ -37,7 +37,7 @@
 </head>
 <body>
 <form id="login" style="display:none" onsubmit="return false">
-  <h1 id="ttl">الاختبارات الشاملة المستوى واحد واثنين</h1>
+  <h1 id="ttl">الاختبارات الشاملة المستوى 1 و2</h1>
   <label>هاتف الطالب<input id="s" inputmode="tel" autocomplete="off" value="974"></label>
   <label>هاتف ولي الأمر<input id="g" inputmode="tel" autocomplete="off" value="974"></label>
   <button type="button" id="go">دخول</button>
@@ -45,7 +45,7 @@
 </form>
 
 <div id="app">
-  <div id="ctl"><span id="doc-title">الاختبارات الشاملة المستوى واحد واثنين</span><button class="btn" id="zo" aria-label="Zoom out">-</button><span id="zl">100%</span><button class="btn" id="zi" aria-label="Zoom in">+</button></div>
+  <div id="ctl"><span id="doc-title">الاختبارات الشاملة المستوى 1 و2</span><button class="btn" id="zo" aria-label="Zoom out">-</button><span id="zl">100%</span><button class="btn" id="zi" aria-label="Zoom in">+</button></div>
   <div id="view">
     <div id="win" tabindex="0"></div>
     <div id="wm"></div>
@@ -60,7 +60,7 @@ var RATIO = 1.415, MINZ = 1, MAXZ = 2.5, STEP = 0.25;
 var S = { tries:{}, token:'', pages:20, zoom:1, W:0, H:0, shade:0, loaded:{}, loading:{}, who:null, pinch:null };
 
 var GW='https://script.google.com/macros/s/AKfycbwzmkRevU-SsE1xNJLTOrrh9jaekCRIGYGmEBoPjhQzZDUM5qSNtSR2mXLBtERpxApsCw/exec';
-var UN={1:'الاختبارات الشاملة المستوى واحد واثنين'};
+var UN={1:'الاختبارات الشاملة المستوى 1 و2'};
 var U=1;
 document.getElementById('ttl').textContent=UN[U]; document.title=UN[U];
 function post(o){o.u=U;return fetch(GW,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
