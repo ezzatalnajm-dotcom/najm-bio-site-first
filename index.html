@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta name="app-version" content="2026-12-14-nav1">
+    <meta name="app-version" content="2026-12-14-nav2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <meta name="theme-color" content="#0f2b3d">
@@ -2047,14 +2047,14 @@ function renderSpecialSection(panelId, sp, items) {
         function show() {
             shown = true;
             const b = document.createElement('div');
-            b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#1e5a7a;color:#fff;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:Cairo,sans-serif;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);direction:rtl';
+            b.style.cssText = 'max-width:1100px;margin:0 auto 12px;background:#1e5a7a;color:#fff;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:Cairo,sans-serif;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);direction:rtl';
             b.innerHTML = '<span>🔄 يوجد تحديث جديد للتطبيق</span><button style="background:#ffd966;color:#0f2b3d;border:0;border-radius:16px;padding:7px 16px;font-family:inherit;font-weight:800;cursor:pointer">تحديث الآن</button>';
             b.querySelector('button').onclick = async function () {
                 this.textContent = '⏳ ...';
                 try { await fetch(location.pathname, { cache: 'reload' }); } catch (e) {}
                 location.reload();
             };
-            document.body.appendChild(b);
+            document.body.prepend(b);
         }
         setTimeout(check, 4000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
