@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Bump only the edited scan numbers after replacing their Drive images. -->
+<meta name="najm-scan-versions" content="12:20261215-1,18:20261215-1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الاختبارات القصيرة</title>
 <meta charset="utf-8">
@@ -81,6 +83,40 @@ function submit() {
   });
 }
 
+function scanVersions(doc) {
+  var tag = doc.querySelector('meta[name="najm-scan-versions"]');
+  if (!tag) return null;
+  var versions = {};
+  var entries = tag.content ? tag.content.split(',') : [];
+  for (var k = 0; k < entries.length; k++) {
+    var m = /^(\d+):([a-zA-Z0-9._-]{1,40})$/.exec(entries[k]);
+    if (!m || +m[1] < 1 || +m[1] > 18) return null;
+    versions[+m[1]] = m[2];
+  }
+  return versions;
+}
+var scanRevs = scanVersions(document) || {}, revisionPending = false, revTimer;
+var REV_CHECK_MS = 120000;
+function checkScanVersions() {
+  if (!S.token || document.hidden || revisionPending) return;
+  revisionPending = true;
+  fetch(location.pathname + '?scan_check=' + Date.now(), {cache:'no-store', credentials:'omit'})
+    .then(function (r) { return r.ok ? r.text() : null; })
+    .then(function (text) {
+      if (!text || !S.token) return;
+      var next = scanVersions(new DOMParser().parseFromString(text, 'text/html'));
+      if (!next) return;
+      var changed = false;
+      // Versions are monotonic markers by convention; a missing key is not an update.
+      Object.keys(next).forEach(function (i) {
+        if (next[i] !== scanRevs[i]) { scanRevs[i] = next[i]; delete S.loaded[i]; delete S.tries[i]; changed = true; }
+      });
+      if (changed) queue();
+    }).catch(function () {}).then(function () { revisionPending = false; });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) checkScanVersions(); });
+window.addEventListener('pageshow', function (event) { if (event.persisted) checkScanVersions(); });
+
 function start(j) {
   S.token = j.token; S.pages = 18; S.who = { name: j.name, phone: j.phone };
   $('login').style.display = 'none'; $('app').style.display = 'flex';
@@ -93,6 +129,8 @@ function start(j) {
   $('win').addEventListener('scroll', queue, { passive: true });
   pinchInit();
   queue();
+  clearInterval(revTimer); revTimer = setInterval(checkScanVersions, REV_CHECK_MS);
+  checkScanVersions();
 }
 
 function build() {
@@ -149,6 +187,7 @@ function current() {
   return S.pages;
 }
 function queue() {
+  if (!S.token) return;
   var c = current(), order = [];
   for (var d = 0; d < 3; d++) { [c + d, c - d].forEach(function (i) { if (i >= 1 && i <= S.pages && order.indexOf(i) < 0) order.push(i); }); }
   var active = Object.keys(S.loading).length;
@@ -158,23 +197,35 @@ function queue() {
   }
 }
 function fetchPage(i) {
+  var token = S.token, revision = scanRevs[i];
   S.loading[i] = true;
-  run('apiPage', [S.token, i], function (r) {
-    delete S.loading[i];
+  function active() { return token === S.token; }
+  function finish() { if (!active()) return false; delete S.loading[i]; return true; }
+  function failed() { if (finish()) { if (revision === scanRevs[i]) retry(i); else queue(); } }
+  run('apiPage', [token, i], function (r) {
+    if (!active()) return;
     if (r && r.ok) {
       var im = new Image(); im.alt = 'صفحة ' + i; im.draggable = false;
-      im.onload = function () { var d = $('p' + i); d.innerHTML = ''; d.appendChild(im); S.loaded[i] = true; sizePages(); queue(); };
+      im.onload = function () {
+        if (!finish()) return;
+        if (revision === scanRevs[i]) {
+          var d = $('p' + i); d.replaceChildren(im); S.loaded[i] = true;
+        }
+        queue();
+      };
+      im.onerror = failed;
       im.src = r.data;
     } else if (r && r.reason === 'denied') {
-      expire();
-    } else { retry(i); }
-  }, function () { delete S.loading[i]; retry(i); });
+      if (finish()) expire();
+    } else { failed(); }
+  }, failed);
 }
 function retry(i) {
   S.tries[i] = (S.tries[i] || 0) + 1;
   if (S.tries[i] <= 3) setTimeout(queue, 3000); else S.loaded[i] = S.loaded[i] || false;
 }
 function expire() {
+  clearInterval(revTimer);
   S.token = ''; $('app').style.display = 'none'; $('login').style.display = 'flex';
   $('err').textContent = 'انتهت الجلسة أو الاشتراك غير مفعّل. ادخل من جديد.';
   S.loaded = {}; S.loading = {};
