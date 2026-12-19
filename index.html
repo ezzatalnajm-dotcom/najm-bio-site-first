@@ -1784,6 +1784,27 @@ function renderSpecialSection(panelId, sp, items) {
     function avatarFromCode(raw) {
         const s = String(raw ?? '').trim();
         if (!s) return DEFAULT_AVATAR_EMOJI;
+        // Explicit opt-in for a graduate avatar with the glasses drawn on the face.
+        if (s === '22svg') return `<svg class="graduate-glasses" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path fill="#30283f" d="M9 62v-7c0-10 10-17 23-17s23 7 23 17v7H9Z"/>
+            <path fill="#524269" d="M20 43l12 8 12-8-4 19H24Z"/>
+            <path fill="#fff" d="M27 43h10l-5 8Z"/>
+            <path fill="#a96944" d="M27 37h10v7a5 5 0 0 1-10 0Z"/>
+            <ellipse fill="#b97950" cx="32" cy="28" rx="14" ry="16"/>
+            <path fill="#352725" d="M18 29l1-12 13-5 13 5 1 12-3-6c-7 2-13 1-20-2Z"/>
+            <path fill="#262238" d="M18 12h28v8c-7 5-21 5-28 0Z"/>
+            <path fill="#403553" d="M5 11 32 2l27 9-27 10Z"/>
+            <path stroke="#e5b342" stroke-width="2.3" stroke-linecap="round" d="M53 12v16"/>
+            <circle cx="53" cy="28" r="2.1" fill="#f5c65a"/>
+            <path stroke="#793e34" stroke-width="1.6" stroke-linecap="round" fill="none" d="M29 38q3 2 6 0"/>
+            <circle cx="25" cy="30" r="1.5" fill="#392920"/>
+            <circle cx="39" cy="30" r="1.5" fill="#392920"/>
+            <g stroke="#172d41" stroke-width="2" fill="none" stroke-linecap="round">
+                <rect x="19" y="25.5" width="11" height="8" rx="2.6" fill="#d5f3ff" fill-opacity=".23"/>
+                <rect x="34" y="25.5" width="11" height="8" rx="2.6" fill="#d5f3ff" fill-opacity=".23"/>
+                <path d="M30 28.5q2-1.5 4 0m-15-1-2-1m28 1 2-1"/>
+            </g>
+        </svg>`;
         if (LEGACY_AVATAR_MAP[s]) return buildAvatarEmoji(LEGACY_AVATAR_MAP[s], '2') || DEFAULT_AVATAR_EMOJI;
         const digits = s.replace(/\D/g, '');
         if (!digits) return DEFAULT_AVATAR_EMOJI;
