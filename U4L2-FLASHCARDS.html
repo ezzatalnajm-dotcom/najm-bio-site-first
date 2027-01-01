@@ -564,6 +564,7 @@ let seconds = 0;
 let timerInt = null;
 
 const STORAGE_KEY = 'bio_u4l2';
+const FAV_KEY = STORAGE_KEY + '_favs';
 
 function getStorageKey() {
   if (activeCat === "الكل") return STORAGE_KEY + '_all';
@@ -617,6 +618,13 @@ function startTimer() {
 }
 function stopTimer() { clearInterval(timerInt); timerInt = null; }
 
+function loadFavs() {
+  try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []); } catch(e) { return new Set(); }
+}
+function saveFavs() {
+  localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favs)));
+}
+
 function saveState() {
   const key = getStorageKey();
   const state = {
@@ -624,8 +632,7 @@ function saveState() {
     w: wrong,
     ans: Array.from(answered),
     wCards: wrongCards.map(c => ALL.indexOf(c)),
-    sec: seconds,
-    favs: Array.from(favs)
+    sec: seconds
   };
   localStorage.setItem(key, JSON.stringify(state));
 }
@@ -640,7 +647,8 @@ function loadState() {
     correct = saved.c || 0;
     wrong = saved.w || 0;
     answered = new Set(saved.ans || []);
-    favs = new Set(saved.favs || []);
+    favs = loadFavs();
+    if (favs.size === 0 && saved.favs && saved.favs.length) { favs = new Set(saved.favs); saveFavs(); }
     wrongCards = (saved.wCards || []).map(i => ALL[i]);
     seconds = saved.sec || 0;
     document.getElementById('timerDisp').textContent = formatTime(seconds);
@@ -649,7 +657,7 @@ function loadState() {
     wrong = 0;
     answered = new Set();
     wrongCards = [];
-    favs = new Set();
+    favs = loadFavs();
     seconds = 0;
     document.getElementById('timerDisp').textContent = "00:00";
   }
@@ -764,10 +772,11 @@ function toggleFav(e) {
   const globalIdx = ALL.indexOf(cards[idx]);
   if (favs.has(globalIdx)) favs.delete(globalIdx);
   else favs.add(globalIdx);
+  const on = favs.has(globalIdx);
   const f1 = document.getElementById("favBtn1"), f2 = document.getElementById("favBtn2");
-  f1.classList.toggle("active");
-  f2.classList.toggle("active");
-  saveState();
+  f1.classList.toggle("active", on);
+  f2.classList.toggle("active", on);
+  saveFavs();
   buildTabs();
 }
 
