@@ -116,6 +116,7 @@ button.sec{background:transparent;color:var(--mut);border:1px solid rgba(255,255
     </div>
     <div class="card"><div class="sec-title">✅ ما أنجزته</div><div id="list"></div></div>
     <div class="card hide" id="pendCard"><div class="sec-title">⏳ متبقي عليك</div><div class="pend" id="pend"></div></div>
+    <div class="card hide" id="archCard"><div class="sec-title" id="archTitle">📦 أرشيف الفصل الأول</div><div id="arch"></div></div>
     <button id="certBtn" class="hide" onclick="certOpen()">🎓 شهادة تقديري</button>
     <div class="hint hide" id="certHint" style="text-align:center"></div>
     <button class="wa" onclick="share()">📲 شارك النتيجة مع ولي الأمر</button>
@@ -189,16 +190,33 @@ async function rvOpen(el){
 }
 const en=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 let U=null,D=null;
+/* ===== فصل النتائج: لوحة الفصل الثاني فقط، ونتائج الفصل الأول تبقى أرشيفًا محفوظًا ===== */
+let T2={exams:[],arch:[],pend:[],pct:null,taken:0,total:0,archPct:null};
+const T2RE=/^U[567]/i;
+const isT2=e=>T2RE.test(String((e&&(e.exam||e.code))||'').trim());
+function tPct(list){let s=0,t=0;list.forEach(e=>{s+=+e.score||0;t+=+e.total||0});return t?Math.round(s/t*10000)/100:null;}
+function rowEx(e){
+  const code=e.code||e.exam||'';
+  const title=esc(e.title||code);
+  const dt=e.at?new Date(e.at).toLocaleDateString('ar-EG'):'';
+  return `<div class="ex"><div class="n">${title}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">${dt} · ${e.score}/${e.total} · ${e.attempts} محاولة</div><div class="bar"><i style="width:${Math.min(100,e.percent)}%"></i></div>${review(e)}</div><div class="pc">${e.percent.toFixed(1)}%</div></div>`;
+}
+function pendRow(e){
+  const code=e.code||e.exam||'';
+  const title=esc(e.title||code);
+  const link=e.link&&e.link!=='#'?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${title}</a>`:title;
+  return `<div class="ex"><div class="n">${link}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">لم يُحل بعد</div></div><div class="pc">—</div></div>`;
+}
 const exW=n=>(n>=2&&n<=10)?'اختبارات':'اختبارًا';
-function examsLine(){ // "أنجز X اختبارًا من أصل Y" (Y = الاختبارات الظاهرة للمشتركين حاليًا)
-  const taken=+D.taken||0, tot=+D.totalExams||0;
+function examsLine(){ // "أنجز X اختبارًا من أصل Y" — لاختبارات الفصل الثاني فقط
+  const taken=T2.taken||0, tot=T2.total||0;
   if(tot<=0) return {text:'أنجز '+taken+' '+exW(taken),pct:null};
   const total=Math.max(tot,taken);
   return {text:'أنجز '+taken+' '+exW(taken)+' من أصل '+total,taken:taken,total:total,pct:Math.round(taken/total*100)};
 }
 function progBox(){
   const l=examsLine();
-  $('prog').innerHTML='<div class="pt">🎯 '+(l.pct==null?'أنجز <b>'+(+D.taken||0)+'</b> '+exW(+D.taken||0):'أنجز <b>'+l.taken+'</b> '+exW(l.taken)+' من أصل <b>'+l.total+'</b>')+'</div>'+(l.pct==null?'':'<div class="pb"><i style="width:'+l.pct+'%"></i></div>');
+  $('prog').innerHTML='<div class="pt">🎯 '+(l.pct==null?'أنجز <b>'+(T2.taken||0)+'</b> '+exW(T2.taken||0):'أنجز <b>'+l.taken+'</b> '+exW(l.taken)+' من أصل <b>'+l.total+'</b>')+'</div>'+(l.pct==null?'':'<div class="pb"><i style="width:'+l.pct+'%"></i></div>');
 }
 
 function full(code,num){
@@ -231,60 +249,48 @@ async function go(){
 function render(){
   $('login').classList.add('hide');$('dash').classList.remove('hide');
   $('nm').textContent='👤 '+(D.name||'طالب');
-  wmSet(D.name,U&&U.phone);{const nS=Math.max(1,(+D.totalExams||0)-1),okS=D.overall!=null&&D.overall>=45&&(+D.taken||0)>=nS;$('certBtn').classList.toggle('hide',!okS);const hn=$('certHint');hn.classList.toggle('hide',!(D.overall!=null&&D.overall>=45&&!okS));hn.textContent='🎓 تظهر شهادتك بعد إنجاز '+nS+' '+exW(nS)+' (أنجزت '+(+D.taken||0)+')';}
-  if(D.overall==null){
-    $('pc').textContent='—';$('gr').textContent='لا توجد نتائج بعد';$('tp').textContent='';$('tk').textContent='ابدأ بحل أحد بنوك الأسئلة وستظهر نتيجتك هنا';progBox();
-    $('list').innerHTML='<div class="hint">لم تسجل أي نتيجة حتى الآن.</div>';
-    (function(){
-      const pend=Array.isArray(D.pending)?D.pending:[];
-      const pc=$('pendCard'), pe=$('pend');
-      if(!pc||!pe)return;
-      if(!pend.length){pc.classList.add('hide');pe.innerHTML='';return;}
-      pc.classList.remove('hide');
-      pe.innerHTML=pend.map(e=>{
-        const code=e.code||e.exam||'';
-        const title=esc(e.title||code);
-        const link=e.link&&e.link!=='#'?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${title}</a>`:title;
-        return `<div class="ex"><div class="n">${link}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">لم يُحل بعد</div></div><div class="pc">—</div></div>`;
-      }).join('');
-    })();
-    return;
-  }
-  $('pc').textContent=D.overall.toFixed(1)+'%';
-  $('gr').textContent=grade(D.overall);
-  $('tp').textContent=(D.n>=20&&D.topPct<=20)?'🏅 ضمن أفضل '+D.topPct+'% من الطلاب':'';
-  progBox();$('tk').textContent='التقدير العام = مجموع الدرجات ÷ مجموع الدرجات الكلية';
-  const label=e=>{
-    const code=e.code||e.exam||'';
-    return esc(e.title||code)+(code?`<div class="code">${esc(code)}</div>`:'');
-  };
-  if(!D.exams||!D.exams.length){
-    $('list').innerHTML='<div class="hint">لم تسجل أي نتيجة حتى الآن.</div>';
+  wmSet(D.name,U&&U.phone);
+  const all=Array.isArray(D.exams)?D.exams:[], pendAll=Array.isArray(D.pending)?D.pending:[];
+  T2.exams=all.filter(isT2); T2.arch=all.filter(e=>!isT2(e)); T2.pend=pendAll.filter(isT2);
+  T2.taken=T2.exams.length; T2.total=T2.taken+T2.pend.length;
+  T2.pct=tPct(T2.exams); T2.archPct=tPct(T2.arch);
+  const nS=Math.max(1,T2.total-1), okS=T2.pct!=null&&T2.pct>=45&&T2.taken>=nS;
+  $('certBtn').classList.toggle('hide',!okS);
+  const hn=$('certHint');hn.classList.toggle('hide',!(T2.pct!=null&&T2.pct>=45&&!okS));
+  hn.textContent='🎓 تظهر شهادتك بعد إنجاز '+nS+' '+exW(nS)+' (أنجزت '+T2.taken+')';
+  if(T2.pct==null){
+    $('pc').textContent='—';$('gr').textContent='لا توجد نتائج بعد';$('tp').textContent='';
+    $('tk').textContent='نتائج الفصل الثاني فقط — ابدأ بحل أحد بنوك الأسئلة وستظهر نتيجتك هنا';
+    progBox();
+    $('list').innerHTML='<div class="hint">لم تسجل أي نتيجة في الفصل الثاني حتى الآن.</div>';
   } else {
-    $('list').innerHTML=D.exams.map(e=>{
-      const dt=e.at?new Date(e.at).toLocaleDateString('ar-EG'):'';
-      return `<div class="ex"><div class="n">${label(e)}<div class="d">${dt} · ${e.score}/${e.total} · ${e.attempts} محاولة</div><div class="bar"><i style="width:${Math.min(100,e.percent)}%"></i></div>${review(e)}</div><div class="pc">${e.percent.toFixed(1)}%</div></div>`;
-    }).join('');
+    $('pc').textContent=T2.pct.toFixed(1)+'%';
+    $('gr').textContent=grade(T2.pct);
+    $('tp').textContent='';
+    progBox();
+    $('tk').textContent='تقدير الفصل الثاني = مجموع الدرجات ÷ مجموع الدرجات الكلية';
+    $('list').innerHTML=T2.exams.length?T2.exams.map(rowEx).join(''):'<div class="hint">لم تسجل أي نتيجة في الفصل الثاني حتى الآن.</div>';
   }
-  const pend=Array.isArray(D.pending)?D.pending:[];
   const pc=$('pendCard'), pe=$('pend');
   if(pc&&pe){
-    if(!pend.length){pc.classList.add('hide');pe.innerHTML='';}
+    if(!T2.pend.length){pc.classList.add('hide');pe.innerHTML='';}
+    else{pc.classList.remove('hide');pe.innerHTML=T2.pend.map(pendRow).join('');}
+  }
+  const ac=$('archCard'), ae=$('arch');
+  if(ac&&ae){
+    if(!T2.arch.length){ac.classList.add('hide');ae.innerHTML='';}
     else{
-      pc.classList.remove('hide');
-      pe.innerHTML=pend.map(e=>{
-        const code=e.code||e.exam||'';
-        const title=esc(e.title||code);
-        const link=e.link&&e.link!=='#'?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${title}</a>`:title;
-        return `<div class="ex"><div class="n">${link}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">لم يُحل بعد</div></div><div class="pc">—</div></div>`;
-      }).join('');
+      ac.classList.remove('hide');
+      $('archTitle').textContent='📦 أرشيف الفصل الأول — '+T2.arch.length+' '+exW(T2.arch.length)+(T2.archPct==null?'':' · '+T2.archPct.toFixed(1)+'%');
+      ae.innerHTML='<details><summary>عرض نتائج الفصل الأول المحفوظة</summary><div style="margin-top:8px">'+T2.arch.map(rowEx).join('')+'</div></details>';
     }
   }
 }
 
 function share(){
-  let t=`*نتيجة ${D.name||'الطالب'} في بنوك الأسئلة — أ. عزت نجم الأحياء*\nالتقدير العام: ${D.overall==null?'—':grade(D.overall)+' ('+D.overall.toFixed(1)+'%)'}\nالاختبارات المنجزة: ${(()=>{const l=examsLine();return l.pct==null?(+D.taken||0):l.taken+' من أصل '+l.total})()}\n`;
-  D.exams.forEach(e=>{const c=e.code||e.exam||'';t+=`• ${e.title}`+(c?` (${c})`:'')+`: ${e.percent.toFixed(1)}%\n`;});
+  let t=`*نتيجة ${D.name||'الطالب'} في الفصل الثاني — أ. عزت نجم الأحياء*\nالتقدير: ${T2.pct==null?'—':grade(T2.pct)+' ('+T2.pct.toFixed(1)+'%)'}\nالاختبارات المنجزة: ${(()=>{const l=examsLine();return l.pct==null?(T2.taken||0):l.taken+' من أصل '+l.total})()}\n`;
+  T2.exams.forEach(e=>{const c=e.code||e.exam||'';t+=`• ${e.title}`+(c?` (${c})`:'')+`: ${e.percent.toFixed(1)}%\n`;});
+  if(T2.archPct!=null) t+=`\n📦 أرشيف الفصل الأول: ${grade(T2.archPct)} (${T2.archPct.toFixed(1)}%) — ${T2.arch.length} ${exW(T2.arch.length)}\n`;
   window.open('https://wa.me/'+U.parent+'?text='+encodeURIComponent(t),'_blank');
 }
 function out(){wmSet('','');try{localStorage.removeItem('najm_progress_user')}catch(e){}U=D=null;$('dash').classList.add('hide');$('login').classList.remove('hide')}
@@ -327,8 +333,8 @@ async function certDraw(name,overall){
   return c;
 }
 async function certOpen(){
-  if(!D||D.overall==null||D.overall<45||(+D.taken||0)<Math.max(1,(+D.totalExams||0)-1)) return;
-  CERT=await certDraw(D.name,D.overall);CM={name:D.name||'الطالب',grade:grade(D.overall),phone:U&&U.parent};$('certImg').src=CERT.toDataURL('image/png');$('cert').classList.remove('hide');
+  if(!D||T2.pct==null||T2.pct<45||(T2.taken||0)<Math.max(1,(T2.total||0)-1)) return;
+  CERT=await certDraw(D.name,T2.pct);CM={name:D.name||'الطالب',grade:grade(T2.pct),phone:U&&U.parent};$('certImg').src=CERT.toDataURL('image/png');$('cert').classList.remove('hide');
 }
 function certClose(){$('cert').classList.add('hide')}
 function certBlob(){return new Promise(r=>CERT.toBlob(r,'image/png'))}
