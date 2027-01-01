@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-version" content="2026-11-11-best10">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>لوحة تقدمي — أ. عزت نجم الأحياء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1a3b;--navy2:#13285a;--gold:#f5c542;--gold2:#d9a521;--tx:#fff;--mut:#aeb9d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',sans-serif;background:linear-gradient(160deg,var(--navy),#060f26);color:var(--tx);min-height:100vh;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.brand{text-align:center;color:var(--gold);font-weight:900;font-size:20px;margin:6px 0 16px}
+.card{background:var(--navy2);border:1px solid rgba(245,197,66,.3);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 6px}
+.row{display:flex;gap:8px;direction:ltr}
+input{font-family:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;direction:ltr;text-align:center}
+.cc{width:84px;font-weight:800}.num{flex:1;min-width:0}
+button{font-family:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:13px;cursor:pointer;width:100%;margin-top:14px;background:linear-gradient(150deg,var(--gold),var(--gold2));color:var(--navy)}
+button.sec{background:transparent;color:var(--mut);border:1px solid rgba(255,255,255,.2);font-size:14px;padding:10px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}.err{color:#ff8a8a;font-weight:700;margin-top:10px;display:none}
+.hide{display:none}
+.big{text-align:center}.big .p{font-size:54px;font-weight:900;color:var(--gold);line-height:1.1}
+.big .g{font-size:24px;font-weight:900;margin:4px 0}.big .t{color:var(--gold);font-weight:700;font-size:14px}
+.big .s{color:var(--mut);font-size:13px;margin-top:6px}
+.ex{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.ex:last-child{border:0}.ex .n{flex:1;font-weight:700;font-size:14px}.ex .d{font-size:11px;color:var(--mut);font-weight:400}
+.ex .pc{font-weight:900;color:var(--gold);min-width:56px;text-align:left;direction:ltr}
+.ex .code{font-size:11px;color:var(--mut);font-weight:700;direction:ltr;margin-top:2px;letter-spacing:.3px}
+.pend{margin-top:4px}.pend .ex{opacity:.92}
+.pend .n a{color:var(--gold);text-decoration:none;font-weight:800}
+.sec-title{font-weight:900;color:var(--gold);margin-bottom:4px}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.rv{margin-top:8px}.rv summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:12px}.rv .w{background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px;line-height:1.7;font-weight:400}.rv .a{color:#ff9d9d}.rv .c{color:#8ee6a8}.rv .ok{font-size:12px;color:#8ee6a8;margin-top:6px}
+.wa{background:linear-gradient(150deg,#25d366,#128c4a);color:#fff}
+.prog{margin:14px auto 4px;padding:12px 14px;border:2px solid var(--gold);border-radius:16px;background:rgba(245,197,66,.12)}
+.prog .pt{font-weight:900;font-size:20px;line-height:1.6}
+.prog .pt b{color:var(--gold);font-size:32px;margin:0 4px;vertical-align:middle}
+.prog .pb{height:10px;border-radius:6px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.prog .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.tl{display:block;text-align:center;margin-top:14px;font-size:11px;color:var(--mut);opacity:.55;cursor:pointer;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;width:auto;margin:0;cursor:pointer}
+.chip.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.band{border-radius:14px;margin-top:12px;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.band .bh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:900;font-size:15px}
+.band .bh span{background:rgba(0,0,0,.25);border-radius:12px;padding:1px 10px;font-size:13px}
+.band .st{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);font-size:14px;font-weight:600}
+.band .st i{font-style:normal;font-weight:900;direction:ltr;color:var(--gold)}
+.band .st small{color:var(--mut);font-weight:400;font-size:11px;display:block}
+.b-ex .bh{background:rgba(245,197,66,.25);color:var(--gold)}
+.b-vg .bh{background:rgba(70,200,120,.22);color:#8ee6a8}
+.b-g .bh{background:rgba(90,150,255,.22);color:#9cc2ff}
+.b-ac .bh{background:rgba(255,160,60,.22);color:#ffc27a}
+.b-lo .bh{background:rgba(255,90,90,.2);color:#ff9d9d}
+.b-no .bh{background:rgba(255,255,255,.1);color:var(--mut)}
+.top{border:2px solid var(--gold);border-radius:14px;background:rgba(245,197,66,.1);padding:8px 12px;margin-top:10px}.top .th{font-weight:900;color:var(--gold);margin-bottom:4px}.top .tr{display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:700;font-size:15px}.top .tr b{font-size:20px}.top .tr span{flex:1}.top .tr i{font-style:normal;color:var(--gold);font-weight:900;direction:ltr}.top .tr small{color:var(--mut);font-weight:400;font-size:11px}
+.cert{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;overflow:auto;padding:14px}
+.cert .box{max-width:640px;margin:0 auto;background:var(--navy2);border:1px solid rgba(245,197,66,.4);border-radius:16px;padding:12px}
+.cert img{width:100%;border-radius:10px;display:block}
+.cb{width:auto;margin:0;padding:4px 10px;font-size:13px;border-radius:10px;background:rgba(245,197,66,.18);color:var(--gold);border:1px solid rgba(245,197,66,.4)}
+.sumline{font-size:13px;color:var(--mut);margin:8px 0 2px}
+.upd{position:fixed;bottom:12px;left:12px;right:12px;background:var(--gold);color:var(--navy);font-weight:800;text-align:center;padding:10px;border-radius:12px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">⭐ أ. عزت نجم الأحياء — لوحة تقدمي</div>
+
+  <div class="card" id="login">
+    <label>هاتف الطالب</label>
+    <div class="row"><input class="cc" id="c1" value="974" inputmode="numeric" maxlength="4" oninput="this.value=en(this.value).replace(/\D/g,'')"><input class="num" id="p1" type="tel" inputmode="numeric" placeholder="50123456"></div>
+    <label>هاتف ولي الأمر</label>
+    <div class="row"><input class="cc" id="c2" value="974" inputmode="numeric" maxlength="4" oninput="this.value=en(this.value).replace(/\D/g,'')"><input class="num" id="p2" type="tel" inputmode="numeric" placeholder="50123456"></div>
+    <div class="hint">اكتب الرقم مباشرة (المفتاح 974 مضاف تلقائيًا)، وغيّره فقط للأرقام الدولية.</div>
+    <button onclick="go()">عرض نتائجي</button>
+    <div class="err" id="err"></div>
+    <a class="tl" onclick="tShow()">دخول المعلم</a>
+  </div>
+
+  <div class="card hide" id="tlogin">
+    <label>رمز المعلم</label>
+    <input id="tkey" type="password" style="width:100%" placeholder="••••••">
+    <button onclick="tGo()">عرض المجموعات</button>
+    <button class="sec" onclick="tBack()">رجوع</button>
+    <div class="err" id="terr"></div>
+  </div>
+
+  <div id="tview" class="hide">
+    <div class="card">
+      <div style="font-weight:900;color:var(--gold)">👨‍🏫 المجموعات حسب التقدير</div>
+      <div class="chips" id="tchips"></div>
+      <div class="sumline" id="tsum"></div>
+      <div id="tcertall"></div>
+      <div id="ttop"></div>
+      <div id="tbands"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900;color:var(--gold)">🔓 إعادة تشغيل حساب طالب (بعد إيقافه لتعدد الأجهزة)</div>
+      <label>هاتف الطالب</label>
+      <div class="row"><input class="cc" id="rc1" value="974" inputmode="numeric" maxlength="4" oninput="this.value=en(this.value).replace(/\D/g,'')"><input class="num" id="rp1" type="tel" inputmode="numeric" placeholder="50123456"></div>
+      <button onclick="tReset()">إعادة تشغيل الحساب</button>
+      <div class="hint" id="trs"></div>
+    </div>
+    <button class="sec" onclick="tGo(true)">🔄 تحديث البيانات</button>
+    <button class="sec" onclick="tOut()">خروج المعلم</button>
+  </div>
+
+  <div id="dash" class="hide">
+    <div class="card big">
+      <div id="nm" style="font-weight:800;margin-bottom:6px"></div>
+      <div class="p" id="pc"></div><div class="g" id="gr"></div><div class="t" id="tp"></div><div class="prog" id="prog"></div><div class="s" id="tk"></div>
+    </div>
+    <div class="card"><div class="sec-title">✅ ما أنجزته</div><div id="list"></div></div>
+    <div class="card hide" id="pendCard"><div class="sec-title">⏳ متبقي عليك</div><div class="pend" id="pend"></div></div>
+    <div class="card hide" id="archCard"><div class="sec-title" id="archTitle">📦 أرشيف الفصل الأول</div><div id="arch"></div></div>
+    <button id="certBtn" class="hide" onclick="certOpen()">🎓 شهادة تقديري</button>
+    <div class="hint hide" id="certHint" style="text-align:center"></div>
+    <button class="wa" onclick="share()">📲 شارك النتيجة مع ولي الأمر</button>
+    <button class="sec" onclick="out()">تسجيل خروج</button>
+  </div>
+</div>
+<div class="cert hide" id="cert"><div class="box">
+  <img id="certImg" alt="شهادة تقدير">
+  <button onclick="certShare()">📤 مشاركة (مجموعة / ولي الأمر / الطالب)</button>
+  <button class="sec" onclick="certSave()">⬇ حفظ الصورة</button>
+  <button class="sec" onclick="certClose()">إغلاق</button>
+</div></div>
+<div class="upd" id="upd">⏳ جاري تحديث الصفحة لآخر نسخة...</div>
+
+<script>
+const URL_="https://script.google.com/macros/s/AKfycbzpVJBVOa_ewqV4K0hyeiTaeIZFbXGZLvYoD4at-9FLim98C-YHw18XZa_M_PSIeM9_kA/exec";
+const $=id=>document.getElementById(id);
+function najmDeviceId(){
+var k='najm_device_id',v='';
+try{ v=localStorage.getItem(k)||''; }catch(e){}
+if(!v){
+    v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+    try{ localStorage.setItem(k,v); }catch(e){}
+}
+return v;
+}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=s=>String(s==null?'':s).replace(/<[^>]*>/g,' ').replace(/<[^>]*$/,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const OKH='<div class="ok">🌟 أجبت كل الأسئلة بشكل صحيح</div>';
+const RVD={};let RVN=0;
+function rvItems(L){return L.map(w=>'<div class="w">'+esc(plain(w.q))+'<br><span class="a">إجابتك: '+(w.a?esc(plain(w.a)):'لم تُجب')+'</span><br><span class="c">الصحيحة: '+esc(plain(w.c))+'</span></div>').join('')}
+function review(e){
+  if(!Array.isArray(e.wrong)) return '';
+  if(!e.wrong.length) return OKH;
+  const id='rv'+(++RVN);RVD[id]={e:e,done:false};
+  return '<details class="rv" id="'+id+'" ontoggle="rvOpen(this)"><summary>📝 راجع أخطائي ('+e.wrong.length+')</summary><div class="rvb">'+rvItems(e.wrong)+'</div></details>';
+}
+/* عند فتح «راجع أخطائي»: تُقارن إجابة الطالب بمفتاح الإجابة الحالي في ملف البنك؛
+   لو الأستاذ صحّح الإجابة وكان الطالب محقًا يُحذف السؤال من الأخطاء، ولو تغيّرت الصحيحة تُعرض الصحيحة الجديدة */
+const KEYS={};
+function bankKey(code){
+  if(!code) return Promise.resolve(null);
+  if(KEYS[code]) return KEYS[code];
+  return KEYS[code]=fetch(encodeURIComponent(code)+'.html').then(r=>r.ok?r.text():'').then(t=>{
+    const k='\nconst RAW_QUESTIONS = ',i=t.indexOf(k);if(i<0)return null;
+    const j=t.indexOf('];\n',i);if(j<0)return null;
+    const arr=JSON.parse(t.slice(i+k.length,j+1)),m={};
+    arr.forEach(q=>{
+      if((q.type||'')!=='mcq'||!Array.isArray(q.choices))return;
+      const ci=typeof q.correctIndex==='number'?q.correctIndex:0,c=q.choices[ci];if(c==null)return;
+      m[plain(String(q.text||'').slice(0,200)).slice(0,100)]={c:plain(c),c100:plain(String(c).slice(0,100))};
+    });
+    return m;
+  }).catch(()=>null);
+}
+async function rvOpen(el){
+  if(!el.open)return;const r=RVD[el.id];if(!r||r.done)return;r.done=true;
+  const m=await bankKey(r.e.code||r.e.exam||'');if(!m)return;
+  const keep=[];let changed=false;
+  r.e.wrong.forEach(w=>{
+    const cur=m[plain(w.q).slice(0,100)];
+    if(cur&&w.a&&plain(w.a)===cur.c100){changed=true;return;}
+    if(cur&&cur.c!==plain(w.c)){keep.push(Object.assign({},w,{c:cur.c}));changed=true;return;}
+    keep.push(w);
+  });
+  if(!changed)return;
+  if(!keep.length){el.outerHTML=OKH;return;}
+  el.querySelector('summary').textContent='📝 راجع أخطائي ('+keep.length+')';
+  el.querySelector('.rvb').innerHTML=rvItems(keep);
+}
+const en=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+let U=null,D=null;
+/* ===== فصل النتائج: لوحة الفصل الثاني فقط، ونتائج الفصل الأول تبقى أرشيفًا محفوظًا ===== */
+let T2={exams:[],arch:[],pend:[],pct:null,taken:0,total:0,archPct:null};
+const T2RE=/^U[4567]/i;   // الفصل الثاني = الوحدات 4-7 (الفصل الأول = الوحدات 1-3)
+const isT2=e=>T2RE.test(String((e&&(e.exam||e.code))||'').trim());
+function tPct(list){let s=0,t=0;list.forEach(e=>{s+=+e.score||0;t+=+e.total||0});return t?Math.round(s/t*10000)/100:null;}
+function rowEx(e){
+  const code=e.code||e.exam||'';
+  const title=esc(e.title||code);
+  const dt=e.at?new Date(e.at).toLocaleDateString('ar-EG'):'';
+  return `<div class="ex"><div class="n">${title}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">${dt} · ${e.score}/${e.total} · ${e.attempts} محاولة</div><div class="bar"><i style="width:${Math.min(100,e.percent)}%"></i></div>${review(e)}</div><div class="pc">${e.percent.toFixed(1)}%</div></div>`;
+}
+function pendRow(e){
+  const code=e.code||e.exam||'';
+  const title=esc(e.title||code);
+  const link=e.link&&e.link!=='#'?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${title}</a>`:title;
+  return `<div class="ex"><div class="n">${link}${code?`<div class="code">${esc(code)}</div>`:''}<div class="d">لم يُحل بعد</div></div><div class="pc">—</div></div>`;
+}
+const exW=n=>(n>=2&&n<=10)?'اختبارات':'اختبارًا';
+function examsLine(){ // "أنجز X اختبارًا من أصل Y" — لاختبارات الفصل الثاني فقط
+  const taken=T2.taken||0, tot=T2.total||0;
+  if(tot<=0) return {text:'أنجز '+taken+' '+exW(taken),pct:null};
+  const total=Math.max(tot,taken);
+  return {text:'أنجز '+taken+' '+exW(taken)+' من أصل '+total,taken:taken,total:total,pct:Math.round(taken/total*100)};
+}
+function progBox(){
+  const l=examsLine();
+  $('prog').innerHTML='<div class="pt">🎯 '+(l.pct==null?'أنجز <b>'+(T2.taken||0)+'</b> '+exW(T2.taken||0):'أنجز <b>'+l.taken+'</b> '+exW(l.taken)+' من أصل <b>'+l.total+'</b>')+'</div>'+(l.pct==null?'':'<div class="pb"><i style="width:'+l.pct+'%"></i></div>');
+}
+
+function full(code,num){
+  code=en(code).replace(/\D/g,'').replace(/^0+/,'')||'974';
+  let r=en(num).replace(/[\s\-().]/g,'');
+  if(r[0]==='+'||r.startsWith('00')) return r.replace(/\D/g,'').replace(/^00/,'');
+  r=r.replace(/\D/g,'');
+  return (code==='974'&&/^974\d{8}$/.test(r))?r:code+r;
+}
+function ok(p){return p.startsWith('974')?/^974\d{8}$/.test(p):/^\d{8,15}$/.test(p)}
+function grade(p){return p>=85?'ممتاز':p>=75?'جيد جدًا':p>=60?'جيد':p>=45?'مقبول':'يحتاج إلى دعم'}
+function showErr(m){const e=$('err');e.textContent=m;e.style.display='block'}
+
+async function go(){
+  const phone=full($('c1').value,$('p1').value),parent=full($('c2').value,$('p2').value);
+  if(!ok(phone)||!ok(parent)) return showErr('❌ تأكد من الرقمين (رقم قطري من 8 أرقام)');
+  $('err').style.display='none';
+  const b=document.querySelector('#login button');b.textContent='⏳ جاري التحميل...';
+  try{
+    const r=await fetchT(URL_+'?action=progress&phone='+phone+'&parent='+parent+'&device='+encodeURIComponent(najmDeviceId())+'&t='+Date.now());
+    const d=await r.json();
+    if(!d.ok) throw new Error(d.error==='pending'?'pd':d.error==='not found'?'nf':(d.error==='devices'||d.error==='blocked')?'dv':'x');
+    U={phone,parent};D=d;
+    try{localStorage.setItem('najm_progress_user',JSON.stringify(U))}catch(e){}
+    render();
+  }catch(e){showErr(e.name==='AbortError'?'⏱️ الاتصال بطيء — اضغط «عرض نتائجي» مرة أخرى':e.message==='dv'?'⛔ تم إيقاف الحساب للدخول من أكثر من جهاز — تواصل مع المعلم':e.message==='pd'?'⏳ طلبك قيد المراجعة وسيتم تفعيله قريبًا.':e.message==='nf'?'❌ الرقمان غير مسجلين. تواصل مع الأستاذ.':'❌ تعذر الاتصال، حاول مرة أخرى.')}
+  b.textContent='عرض نتائجي';
+}
+
+function render(){
+  $('login').classList.add('hide');$('dash').classList.remove('hide');
+  $('nm').textContent='👤 '+(D.name||'طالب');
+  wmSet(D.name,U&&U.phone);
+  const all=Array.isArray(D.exams)?D.exams:[], pendAll=Array.isArray(D.pending)?D.pending:[];
+  T2.exams=all.filter(isT2); T2.arch=all.filter(e=>!isT2(e)); T2.pend=pendAll.filter(isT2);
+  T2.taken=T2.exams.length; T2.total=T2.taken+T2.pend.length;
+  T2.pct=tPct(T2.exams); T2.archPct=tPct(T2.arch);
+  const nS=Math.max(1,T2.total-1), okS=T2.pct!=null&&T2.pct>=45&&T2.taken>=nS;
+  $('certBtn').classList.toggle('hide',!okS);
+  const hn=$('certHint');hn.classList.toggle('hide',!(T2.pct!=null&&T2.pct>=45&&!okS));
+  hn.textContent='🎓 تظهر شهادتك بعد إنجاز '+nS+' '+exW(nS)+' (أنجزت '+T2.taken+')';
+  if(T2.pct==null){
+    $('pc').textContent='—';$('gr').textContent='لا توجد نتائج بعد';$('tp').textContent='';
+    $('tk').textContent='نتائج الفصل الثاني فقط — ابدأ بحل أحد بنوك الأسئلة وستظهر نتيجتك هنا';
+    progBox();
+    $('list').innerHTML='<div class="hint">لم تسجل أي نتيجة في الفصل الثاني حتى الآن.</div>';
+  } else {
+    $('pc').textContent=T2.pct.toFixed(1)+'%';
+    $('gr').textContent=grade(T2.pct);
+    $('tp').textContent='';
+    progBox();
+    $('tk').textContent='تقدير الفصل الثاني = مجموع الدرجات ÷ مجموع الدرجات الكلية';
+    $('list').innerHTML=T2.exams.length?T2.exams.map(rowEx).join(''):'<div class="hint">لم تسجل أي نتيجة في الفصل الثاني حتى الآن.</div>';
+  }
+  const pc=$('pendCard'), pe=$('pend');
+  if(pc&&pe){
+    if(!T2.pend.length){pc.classList.add('hide');pe.innerHTML='';}
+    else{pc.classList.remove('hide');pe.innerHTML=T2.pend.map(pendRow).join('');}
+  }
+  const ac=$('archCard'), ae=$('arch');
+  if(ac&&ae){
+    if(!T2.arch.length){ac.classList.add('hide');ae.innerHTML='';}
+    else{
+      ac.classList.remove('hide');
+      $('archTitle').textContent='📦 أرشيف الفصل الأول — '+T2.arch.length+' '+exW(T2.arch.length)+(T2.archPct==null?'':' · '+T2.archPct.toFixed(1)+'%');
+      ae.innerHTML='<details><summary>عرض نتائج الفصل الأول المحفوظة</summary><div style="margin-top:8px">'+T2.arch.map(rowEx).join('')+'</div></details>';
+    }
+  }
+}
+
+function share(){
+  let t=`*نتيجة ${D.name||'الطالب'} في الفصل الثاني — أ. عزت نجم الأحياء*\nالتقدير: ${T2.pct==null?'—':grade(T2.pct)+' ('+T2.pct.toFixed(1)+'%)'}\nالاختبارات المنجزة: ${(()=>{const l=examsLine();return l.pct==null?(T2.taken||0):l.taken+' من أصل '+l.total})()}\n`;
+  T2.exams.forEach(e=>{const c=e.code||e.exam||'';t+=`• ${e.title}`+(c?` (${c})`:'')+`: ${e.percent.toFixed(1)}%\n`;});
+  if(T2.archPct!=null) t+=`\n📦 أرشيف الفصل الأول: ${grade(T2.archPct)} (${T2.archPct.toFixed(1)}%) — ${T2.arch.length} ${exW(T2.arch.length)}\n`;
+  window.open('https://wa.me/'+U.parent+'?text='+encodeURIComponent(t),'_blank');
+}
+function out(){wmSet('','');try{localStorage.removeItem('najm_progress_user')}catch(e){}U=D=null;$('dash').classList.add('hide');$('login').classList.remove('hide')}
+
+/* ===== علامة مائية باسم الطالب ورقمه (محايدة تظهر في الفاتح والغامق) ===== */
+function wmSet(n,p){
+  let el=document.getElementById('najmWM');
+  if(!p){if(el)el.remove();return}
+  const c=s=>String(s||'').replace(/[&<>"'\\]/g,'');
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='360' height='220'><g transform='rotate(-28 180 110)' font-family='sans-serif' font-weight='700' text-anchor='middle'><text x='180' y='100' font-size='17' fill='#808080' fill-opacity='.2'>"+c(n||'طالب')+"</text><text x='180' y='126' font-size='15' fill='#808080' fill-opacity='.2'>+"+c(p)+"</text></g></svg>";
+  const css='position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-repeat:repeat;background-image:url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")';
+  window._wm={n:n,p:p};
+  if(!el){el=document.createElement('div');el.id='najmWM';document.body.appendChild(el)}
+  el.style.cssText=css;
+}
+setInterval(()=>{if(window._wm&&D&&!document.getElementById('najmWM'))wmSet(window._wm.n,window._wm.p)},1000);
+
+/* ===== شهادة التقدير (بالتقدير فقط بدون نسبة) ===== */
+let CERT=null,CM={};
+function star5(x,cx,cy,R,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}x.closePath();x.fill()}
+async function certDraw(name,overall){
+  try{await document.fonts.load('900 80px Cairo');await document.fonts.load('700 30px Cairo')}catch(e){}
+  const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1a3b');g.addColorStop(1,'#13285a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='#f5c542';x.lineWidth=10;x.strokeRect(40,40,W-80,H-80);x.lineWidth=3;x.strokeRect(64,64,W-128,H-128);
+  x.fillStyle='#f5c542';star5(x,W/2,185,62,26);
+  x.font='900 100px Cairo, sans-serif';x.fillText('شهادة تقدير',W/2,330);
+  x.fillStyle='#d9e0f5';x.font='700 38px Cairo, sans-serif';x.fillText('يتشرف أ. عزت نجم الأحياء بمنح الطالب / الطالبة',W/2,445);
+  let nm=name||'الطالب',fs=88;x.fillStyle='#ffffff';
+  do{x.font='900 '+fs+'px Cairo, sans-serif';fs-=4}while(x.measureText(nm).width>1200&&fs>36);
+  x.fillText(nm,W/2,570);
+  x.fillStyle='#d9e0f5';x.font='700 38px Cairo, sans-serif';x.fillText('تقديرًا لأدائه في بنوك أسئلة مادة الأحياء، وقد حصل على تقدير',W/2,675);
+  const gr=grade(overall),tw=560,th=130,tx=(W-tw)/2,ty=745;
+  x.fillStyle='#f5c542';x.beginPath();x.roundRect?x.roundRect(tx,ty,tw,th,65):x.rect(tx,ty,tw,th);x.fill();
+  x.fillStyle='#0b1a3b';x.font='900 84px Cairo, sans-serif';x.fillText(gr,W/2,ty+th/2+4);
+  x.fillStyle='#aeb9d6';x.font='700 32px Cairo, sans-serif';
+  x.textAlign='right';x.fillText('أ. عزت نجم الأحياء',W-130,H-130);
+  x.textAlign='left';x.fillText(new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),130,H-130);
+  return c;
+}
+async function certOpen(){
+  if(!D||T2.pct==null||T2.pct<45||(T2.taken||0)<Math.max(1,(T2.total||0)-1)) return;
+  CERT=await certDraw(D.name,T2.pct);CM={name:D.name||'الطالب',grade:grade(T2.pct),phone:U&&U.parent};$('certImg').src=CERT.toDataURL('image/png');$('cert').classList.remove('hide');
+}
+function certClose(){$('cert').classList.add('hide')}
+function certBlob(){return new Promise(r=>CERT.toBlob(r,'image/png'))}
+async function certSave(){const b=await certBlob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='شهادة_'+(CM.name||'طالب')+'.png';a.click()}
+async function certShare(){
+  const blob=await certBlob(),file=new File([blob],'شهادة_تقدير.png',{type:'image/png'});
+  const text='🎓 شهادة تقدير — '+CM.name+'\nالتقدير: '+CM.grade+'\nأ. عزت نجم الأحياء';
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  await certSave();
+  window.open('https://wa.me/'+(CM.phone||'')+'?text='+encodeURIComponent(text),'_blank');
+}
+/* من لوحة المعلم: شهادة طالب واحد، أو كل شهادات المجموعة دفعة واحدة */
+async function tCert(i){
+  const s=TD[i];if(!s||!eligT(s))return;
+  CERT=await certDraw(s.name,s.overall);CM={name:s.name||'الطالب',grade:grade(+s.overall),phone:''};
+  $('certImg').src=CERT.toDataURL('image/png');$('cert').classList.remove('hide');
+}
+async function tCertAll(){
+  const list=TD.filter(s=>(s.group||'بدون مجموعة')===TG&&eligT(s)).sort((a,b)=>b.overall-a.overall);
+  if(!list.length)return;
+  const btn=$('tcertall').querySelector('button');btn.textContent='⏳ جاري تجهيز '+list.length+' شهادة...';
+  const files=[];
+  for(const s of list){const c=await certDraw(s.name,s.overall);const b=await new Promise(r=>c.toBlob(r,'image/png'));files.push(new File([b],'شهادة_'+(s.name||'طالب')+'.png',{type:'image/png'}))}
+  btn.textContent='📤 شهادات المجموعة ('+list.length+')';
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:'🎓 شهادات تقدير — '+TG+'\nأ. عزت نجم الأحياء'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,400))}
+}
+
+/* ===== شاشة المعلم: المجموعات حسب التقدير ===== */
+let TD=null,TG='',TT=0;
+const needT=()=>Math.max(1,(TT||0)-1);
+const eligT=s=>s.overall!=null&&s.overall>=45&&(s.taken||0)>=needT();
+const BANDS=[['b-ex','ممتاز',p=>p>=85],['b-vg','جيد جدًا',p=>p>=75&&p<85],['b-g','جيد',p=>p>=60&&p<75],['b-ac','مقبول',p=>p>=45&&p<60],['b-lo','يحتاج إلى دعم',p=>p<45]];
+function tShow(){$('login').classList.add('hide');$('tlogin').classList.remove('hide');$('tkey').value=sessionStorage.getItem('najm_tkey')||''}
+function tBack(){$('tlogin').classList.add('hide');$('login').classList.remove('hide')}
+function tOut(){try{sessionStorage.removeItem('najm_tkey')}catch(e){}TD=null;$('tview').classList.add('hide');$('login').classList.remove('hide')}
+function fetchT(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t))}
+async function tGo(again){
+  const k=again?(sessionStorage.getItem('najm_tkey')||''):$('tkey').value.trim();
+  const e=$('terr');e.style.display='none';
+  if(!k){e.textContent='❌ اكتب الرمز';e.style.display='block';return}
+  try{
+    const r=await fetchT(URL_+'?action=groups&key='+encodeURIComponent(k)+'&t='+Date.now());
+    const d=await r.json();
+    if(!d.ok||!Array.isArray(d.students)) throw new Error(d.error==='unauthorized'?'ua':d.error==='locked'?'lk':'x');
+    try{sessionStorage.setItem('najm_tkey',k)}catch(_){}
+    TD=d.students;TT=+d.totalExams||0;
+    if(!TG||(TG!=='__BEST'&&!TD.some(s=>(s.group||'بدون مجموعة')===TG))) TG='';
+    $('tlogin').classList.add('hide');$('login').classList.add('hide');$('tview').classList.remove('hide');tRender();
+  }catch(x){
+    const m=x.name==='AbortError'?'⏱️ الاتصال بطيء — اضغط دخول مرة أخرى':x.message==='lk'?'🔒 محاولات خاطئة كثيرة — حاول بعد 10 دقائق':x.message==='ua'?'❌ الرمز غير صحيح':'❌ تعذر جلب البيانات (تأكد أن الخادم محدَّث لدعم المجموعات)';
+    if(again){alert(m)}else{e.textContent=m;e.style.display='block'}
+  }
+}
+/* آخر دخول / آخر حل + تنبيه ولي الأمر (رابط واتساب جاهز، لا يُرسَل شيء إلا بضغطك) */
+const PN_DAYS=null; /* عدد الأيام بدون اختبار لإظهار زر تنبيه ولي الأمر (قابل للتعديل) */
+function dAgo(d){const n=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Qatar'}).format(new Date());return Math.round((Date.parse(n)-Date.parse(d))/864e5)}
+function dtxt(d){return d===0?'اليوم':d===1?'أمس':'منذ '+d+' يوم'}
+const TRACK_START='2026-11-27'; /* بدء تسجيل آخر دخول في الموقع */
+function pmsg(s){const L=s.lastLogin?dAgo(s.lastLogin):null,R=s.lastResult?dAgo(s.lastResult):null;
+const l1=L==null?'آخر دخول للطالب على منصة النجم: لا توجد بيانات (بدأ تسجيل الدخول بتاريخ '+TRACK_START+')':'آخر دخول للطالب على منصة النجم: '+dtxt(L)+' (بتاريخ '+s.lastLogin+')';
+const l2=R==null?'آخر اختبار حلّه على المنصة: لا يوجد اختبار مسجّل':'آخر اختبار حلّه على المنصة: '+dtxt(R)+' (بتاريخ '+s.lastResult+')';
+return 'السلام عليكم ورحمة الله،\nولي أمر الطالب '+(s.name||'').trim()+'\nهذه رسالة إلكترونية للتنبيه فقط، ولا داعي للرد عليها.\n'+l1+'\n'+l2+'\nنرجو متابعته حتى لا يتأخر عن زملائه.\nأ. عزت نجم الأحياء ⭐'}
+/* الرابط يُبنى لحظة الضغط فتكون الأيام محدّثة حتى لو الصفحة مفتوحة من مدة */
+function pnGo(a){const s=TD[+a.dataset.i];if(s&&s.parent)window.open('https://wa.me/'+encodeURIComponent(s.parent)+'?text='+encodeURIComponent(pmsg(s)),'_blank','noopener');return false}
+function act(s){const lg=s.lastLogin?dAgo(s.lastLogin):null,rs=s.lastResult?dAgo(s.lastResult):null,c=d=>d>=15?'#ff6b6b':d>=7?'#ffb454':'#7bd88f';
+let h='<small style="margin-top:3px">🔑 آخر دخول: '+(lg==null?'<span style="color:#8a93a5">لم يُسجَّل بعد</span>':'<b style="color:'+c(lg)+'">'+dtxt(lg)+'</b>')+' &nbsp;·&nbsp; ✍️ آخر حل: '+(rs==null?'<span style="color:#8a93a5">لا يوجد اختبار مسجّل</span>':'<b style="color:'+c(rs)+'">'+dtxt(rs)+'</b>')+'</small>';
+if(s.parent&&(PN_DAYS==null||(rs!=null&&rs>=PN_DAYS))) h+='<a href="#" data-i="'+TD.indexOf(s)+'" onclick="return pnGo(this)" style="display:inline-block;margin-top:4px;font-size:11px;color:var(--gold);text-decoration:none;border:1px solid var(--gold);border-radius:8px;padding:2px 8px">📲 رسالة لولي الأمر</a>';
+return h}
+function tRender(){
+  const gs={};TD.forEach(s=>{const g=s.group||'بدون مجموعة';(gs[g]=gs[g]||[]).push(s)});
+  const names=Object.keys(gs).sort((a,b)=>a.localeCompare(b,'ar'));
+  if(TG!==''&&TG!=='__BEST'&&!gs[TG]) TG='';
+  $('tchips').innerHTML='<button class="chip'+(TG===''?' on':'')+'" onclick="tPick(\'\')">الكل ('+TD.length+')</button><button class="chip'+(TG==='__BEST'?' on':'')+'" onclick="tPick(\'__BEST\')">🏆 BEST 10</button>'+names.map(n=>'<button class="chip'+(TG===n?' on':'')+'" data-g="'+esc(n)+'" onclick="tPick(this.dataset.g)">'+esc(n)+' ('+gs[n].length+')</button>').join('');
+  if(TG==='__BEST'){$('tsum').textContent='';$('tcertall').innerHTML='';$('ttop').innerHTML='';$('tbands').innerHTML=bestHtml();return}
+  const list=TG===''?TD:gs[TG];
+  const has=list.filter(s=>s.overall!=null),no=list.filter(s=>s.overall==null);
+  $('tsum').textContent=BANDS.map(b=>b[1]+': '+has.filter(s=>b[2](+s.overall)).length).join(' · ')+(no.length?' · بدون نتائج: '+no.length:'');
+  const row=s=>'<div class="st"><div>'+esc(s.name||'—')+'<small>'+(TG===''&&s.group?esc(s.group)+' · ':'')+(s.taken||0)+(TT?' من '+TT:'')+' اختبار</small>'+act(s)+'</div><div style="display:flex;gap:8px;align-items:center">'+(eligT(s)?'<button class="cb" data-i="'+TD.indexOf(s)+'" onclick="tCert(+this.dataset.i)">🎓</button>':'')+'<i>'+(s.overall==null?'—':(+s.overall).toFixed(1)+'%')+'</i></div></div>';
+  const nCert=TG===''?0:list.filter(eligT).length;
+  $('tcertall').innerHTML=nCert?'<button class="sec" onclick="tCertAll()" style="color:var(--gold);border-color:var(--gold)">📤 شهادات المجموعة ('+nCert+')</button>':'';
+  const top=has.filter(s=>(s.taken||0)>=needT()).sort((x,y)=>(y.overall-x.overall)||((y.taken||0)-(x.taken||0))).slice(0,3),med=['🥇','🥈','🥉'];
+  $('ttop').innerHTML=top.length?'<div class="top"><div class="th">🏆 الأوائل'+(TG===''?' (الكل)':' — '+esc(TG))+'</div>'+top.map((s,i)=>'<div class="tr"><b>'+med[i]+'</b><span>'+esc(s.name||'—')+(TG===''&&s.group?' <small>'+esc(s.group)+'</small>':'')+'</span><i>'+(+s.overall).toFixed(1)+'%</i><small>'+(s.taken||0)+' اختبار</small></div>').join('')+'</div>':'';
+  let h='';
+  BANDS.forEach(b=>{const L=has.filter(s=>b[2](+s.overall)).sort((x,y)=>y.overall-x.overall);
+    h+='<div class="band '+b[0]+'"><div class="bh">'+b[1]+'<span>'+L.length+'</span></div>'+(L.length?L.map(row).join(''):'<div class="st" style="color:var(--mut)">لا يوجد</div>')+'</div>'});
+  if(no.length) h+='<div class="band b-no"><div class="bh">لم يبدؤوا بعد<span>'+no.length+'</span></div>'+no.map(row).join('')+'</div>';
+  $('tbands').innerHTML=h;
+}
+/* BEST 10: أفضل 10 من كل المجموعات.
+   نقاط الترتيب = المتوسط المئوي + BEST_BONUS لكل اختبار محلول (تعويض لمن حلّ أكثر)، بشرط BEST_MIN اختبارات على الأقل.
+   المعروض هو المتوسط الحقيقي بدون الزيادة. التعادل: الأكثر اختبارات ثم الأعلى متوسطًا. */
+const BEST_BONUS=0.5,BEST_MIN=3;
+function bestHtml(){
+  const L=TD.filter(s=>s.overall!=null&&(s.taken||0)>=BEST_MIN).map(s=>({s,sc:+s.overall+BEST_BONUS*(s.taken||0)}))
+    .sort((a,b)=>(b.sc-a.sc)||((b.s.taken||0)-(a.s.taken||0))||(b.s.overall-a.s.overall)).slice(0,10),med=['🥇','🥈','🥉'];
+  if(!L.length) return '<div class="st" style="color:var(--mut)">لا يوجد طلاب بعد (الحد الأدنى '+BEST_MIN+' اختبارات)</div>';
+  return '<div class="top"><div class="th">🏆 BEST 10 — كل المجموعات</div>'+L.map((x,i)=>'<div class="tr"><b>'+(med[i]||(i+1))+'</b><span>'+esc(x.s.name||'—')+(x.s.group?' <small>'+esc(x.s.group)+'</small>':'')+'</span><i>'+(+x.s.overall).toFixed(1)+'%</i><small>'+(x.s.taken||0)+' اختبار</small></div>').join('')+'</div><div class="hint">الترتيب = المتوسط المئوي + '+BEST_BONUS+' نقطة لكل اختبار محلول (حد أدنى '+BEST_MIN+' اختبارات). المعروض هو المتوسط الحقيقي.</div>';
+}
+function tPick(g){TG=g;tRender()}
+async function tReset(){
+  const o=$('trs'),p=full($('rc1').value,$('rp1').value),k=sessionStorage.getItem('najm_tkey')||'';
+  if(!ok(p)){o.style.color='#ff8a8a';o.textContent='❌ تأكد من رقم الطالب';return}
+  if(!confirm('إعادة تشغيل حساب '+p+' ومسح أجهزته المسجلة؟'))return;
+  o.style.color='';o.textContent='⏳ جاري التنفيذ...';
+  try{
+    const r=await fetch(URL_+'?action=resetDevices&key='+encodeURIComponent(k)+'&phone='+p+'&t='+Date.now());
+    const d=await r.json();
+    if(d&&d.ok){o.style.color='#8ee6a8';o.textContent='✅ تم تشغيل الحساب — يمكن للطالب الدخول من جديد (٤ أجهزة)'}
+    else{o.style.color='#ff8a8a';o.textContent=d&&d.error==='unauthorized'?'❌ رمز المعلم غير صحيح':'❌ لم يتم — تأكد أن السكربت على جوجل محدَّث لدعم الأجهزة'}
+  }catch(x){o.style.color='#ff8a8a';o.textContent='❌ تعذر الاتصال'}
+}
+
+/* ===== تحديث تلقائي: يمنع ظهور النسخة القديمة للطلاب ===== */
+const APP_V=(document.querySelector('meta[name=app-version]')||{}).content||'';
+async function checkUpdate(){
+  try{
+    const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+    const m=(await r.text()).match(/<meta name="app-version" content="([^"]+)"/);
+    if(!m||m[1]===APP_V) return;
+    if(sessionStorage.getItem('najm_sp_reloaded')===m[1]) return; // منع التكرار
+    sessionStorage.setItem('najm_sp_reloaded',m[1]);
+    $('upd').style.display='block';
+    if('serviceWorker' in navigator){(await navigator.serviceWorker.getRegistrations()).forEach(x=>x.unregister())}
+    if(window.caches){(await caches.keys()).forEach(k=>caches.delete(k))}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+  }catch(e){}
+}
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
+(function(){try{const s=JSON.parse(localStorage.getItem('najm_progress_user')||localStorage.getItem('najm_shared_user')||'null');
+  if(s&&s.phone&&s.parent){$('p1').value='+'+s.phone;$('p2').value='+'+s.parent;go()}}catch(e){}})();
+</script>
+</body>
+</html>
